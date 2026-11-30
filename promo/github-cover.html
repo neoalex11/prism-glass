@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1280, height=640, initial-scale=1.0" />
+<title>PrismGlass — GitHub Cover (2:1)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1280px;
+    height: 640px;
+    overflow: hidden;
+    background: #040710;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei UI", "Segoe UI", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    color: #eef3fb;
+  }
+
+  #canvas-wrap {
+    position: relative;
+    width: 1280px;
+    height: 640px;
+    overflow: hidden;
+    background:
+      radial-gradient(ellipse 68% 72% at 72% 46%, rgba(30, 82, 198, 0.28) 0%, transparent 66%),
+      radial-gradient(ellipse 52% 62% at 22% 38%, rgba(56, 130, 246, 0.16) 0%, transparent 64%),
+      radial-gradient(ellipse 80% 45% at 50% 105%, rgba(45, 118, 230, 0.24) 0%, transparent 65%),
+      linear-gradient(135deg, #040711 0%, #070d1e 52%, #050915 100%);
+  }
+
+  #bg-fx {
+    position: absolute;
+    inset: 0;
+    width: 1280px;
+    height: 640px;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  /* Left Brand Lockup */
+  .brand-col {
+    position: absolute;
+    left: 60px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 410px;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .brand-emblem {
+    width: 68px;
+    height: 68px;
+    margin-bottom: 18px;
+    filter: drop-shadow(0 0 28px rgba(96, 178, 255, 0.52));
+  }
+
+  .brand-title {
+    font-size: 66px;
+    font-weight: 700;
+    letter-spacing: -0.028em;
+    line-height: 1.04;
+    background: linear-gradient(180deg, #ffffff 12%, #cde4ff 70%, #86beff 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .brand-zh {
+    margin-top: 10px;
+    font-size: 20px;
+    font-weight: 300;
+    letter-spacing: 0.38em;
+    color: rgba(226, 238, 255, 0.88);
+  }
+
+  .brand-en {
+    margin-top: 12px;
+    font-family: Georgia, "Times New Roman", "Palatino Linotype", serif;
+    font-style: italic;
+    font-size: 19px;
+    line-height: 1.4;
+    color: rgba(162, 204, 255, 0.86);
+  }
+
+  .feature-pills {
+    margin-top: 22px;
+    display: grid;
+    grid-template-columns: repeat(2, max-content);
+    gap: 9px 10px;
+  }
+  .f-pill {
+    font-size: 12px;
+    font-weight: 500;
+    padding: 5px 13px;
+    border-radius: 999px;
+    background: rgba(124, 196, 255, 0.10);
+    border: 0.75px solid rgba(150, 208, 255, 0.28);
+    color: #d8ebff;
+    backdrop-filter: blur(10px);
+    box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.22);
+    text-align: center;
+  }
+
+  .brand-meta {
+    margin-top: 24px;
+    font-family: "JetBrains Mono", "Cascadia Code", "Consolas", monospace;
+    font-size: 11.5px;
+    letter-spacing: 0.20em;
+    color: rgba(164, 194, 232, 0.64);
+  }
+
+  /* Right Multi-Theme Stacked 3D Deck */
+  .deck-stage {
+    position: absolute;
+    left: 416px;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 10;
+    perspective: 1900px;
+  }
+
+  .deck-card {
+    position: absolute;
+    width: 580px;
+    height: 365px;
+    border-radius: 14px;
+    overflow: hidden;
+    transform-style: preserve-3d;
+  }
+
+  .deck-tag {
+    position: absolute;
+    bottom: 11px;
+    right: 12px;
+    z-index: 15;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(6, 12, 28, 0.74);
+    border: 0.6px solid rgba(255, 255, 255, 0.24);
+    color: #eef5ff;
+  }
+  .deck-card.is-light-card .deck-tag {
+    background: rgba(255, 255, 255, 0.86);
+    border-color: rgba(20, 40, 80, 0.16);
+    color: #162844;
+  }
+
+  /* Scaled Mini Obsidian Window */
+  .ob-window {
+    position: relative;
+    width: 1160px;
+    height: 730px;
+    transform-origin: top left;
+    transform: scale(0.5);
+    border-radius: 26px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    border: 2px solid color-mix(in srgb, var(--w-sheen) 44%, rgba(255, 255, 255, 0.18));
+    box-shadow:
+      0 32px 86px rgba(0, 0, 0, 0.72),
+      inset 0 2px 0 color-mix(in srgb, var(--w-sheen) 60%, rgba(255, 255, 255, 0.28));
+    --w-ui-muted: rgba(210, 224, 245, 0.56);
+    --w-divider: rgba(255, 255, 255, 0.085);
+    --w-tab-active: rgba(255, 255, 255, 0.13);
+    --w-codeblock-bg: rgba(255, 255, 255, 0.055);
+  }
+  .ob-window.is-light {
+    border-color: rgba(255, 255, 255, 0.94);
+    box-shadow:
+      0 28px 72px rgba(8, 18, 40, 0.44),
+      inset 0 2px 0 rgba(255, 255, 255, 0.96);
+    --w-ui-muted: rgba(35, 50, 75, 0.56);
+    --w-divider: rgba(20, 35, 60, 0.09);
+    --w-tab-active: rgba(255, 255, 255, 0.82);
+    --w-codeblock-bg: rgba(20, 35, 60, 0.055);
+  }
+
+  .ob-aura {
+    position: absolute;
+    inset: -16%;
+    z-index: 0;
+    background-color: var(--w-base);
+    background-image:
+      radial-gradient(ellipse 68% 58% at 14% 12%, color-mix(in srgb, var(--w-glow1) 82%, transparent) 0%, transparent 68%),
+      radial-gradient(ellipse 62% 54% at 86% 16%, color-mix(in srgb, var(--w-glow2) 68%, transparent) 0%, transparent 66%),
+      radial-gradient(ellipse 70% 58% at 80% 88%, color-mix(in srgb, var(--w-glow3) 70%, transparent) 0%, transparent 70%),
+      radial-gradient(ellipse 58% 48% at 16% 86%, color-mix(in srgb, var(--w-glow4) 52%, transparent) 0%, transparent 66%);
+    filter: blur(44px) saturate(1.18);
+  }
+
+  .ob-sheen {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background-image:
+      radial-gradient(ellipse 78% 28% at 50% -4%, color-mix(in srgb, var(--w-sheen) 38%, transparent) 0%, transparent 72%),
+      radial-gradient(circle at 0% 0%, color-mix(in srgb, var(--w-sheen) 52%, transparent) 0%, transparent 34%),
+      linear-gradient(
+        125deg,
+        transparent 16%,
+        color-mix(in srgb, var(--w-sheen) 18%, transparent) 28%,
+        color-mix(in srgb, #ffffff 28%, transparent) 34%,
+        color-mix(in srgb, var(--w-prism-tint) 22%, transparent) 40%,
+        transparent 52%
+      ),
+      linear-gradient(
+        135deg,
+        transparent 62%,
+        color-mix(in srgb, var(--w-sheen) 22%, transparent) 70%,
+        color-mix(in srgb, #ffffff 20%, transparent) 72.5%,
+        transparent 80%
+      );
+  }
+  .ob-window.is-light .ob-sheen {
+    background-image:
+      radial-gradient(ellipse 80% 30% at 50% -4%, rgba(255, 255, 255, 0.85) 0%, transparent 72%),
+      linear-gradient(
+        125deg,
+        transparent 16%,
+        color-mix(in srgb, var(--w-glow1) 30%, transparent) 27%,
+        rgba(255, 255, 255, 0.76) 34%,
+        color-mix(in srgb, var(--w-prism-tint) 26%, transparent) 41%,
+        transparent 54%
+      ),
+      linear-gradient(
+        135deg,
+        transparent 62%,
+        rgba(255, 255, 255, 0.68) 71%,
+        transparent 81%
+      );
+  }
+
+  .ob-stream {
+    position: absolute;
+    inset: -20% -50%;
+    z-index: 4;
+    mix-blend-mode: screen;
+    transform: translateX(var(--w-stream-pos, 0%)) skewX(-22deg);
+    background: linear-gradient(
+      90deg,
+      transparent 35%,
+      color-mix(in srgb, var(--w-glow2) 24%, transparent) 44%,
+      color-mix(in srgb, var(--w-sheen) 38%, transparent) 48.5%,
+      rgba(255, 255, 255, 0.44) 50%,
+      color-mix(in srgb, var(--w-prism-tint) 28%, transparent) 53%,
+      transparent 63%
+    );
+  }
+  .ob-window.is-light .ob-stream {
+    mix-blend-mode: normal;
+    background: linear-gradient(
+      90deg,
+      transparent 35%,
+      color-mix(in srgb, var(--w-glow1) 24%, transparent) 44%,
+      rgba(255, 255, 255, 0.72) 50%,
+      color-mix(in srgb, var(--w-glow2) 22%, transparent) 55%,
+      transparent 64%
+    );
+  }
+
+  .ob-titlebar {
+    position: relative; z-index: 3; height: 42px;
+    display: flex; align-items: center; padding: 0 18px; gap: 12px;
+    border-bottom: 1px solid var(--w-divider);
+  }
+  .tl-wrap { display: flex; gap: 8px; }
+  .tl { width: 11px; height: 11px; border-radius: 50%; }
+  .ob-tabs { display: flex; gap: 6px; margin-left: 190px; }
+  .ob-tab {
+    height: 28px; padding: 0 13px; border-radius: 8px;
+    display: flex; align-items: center; gap: 7px; font-size: 13px; color: var(--w-file);
+  }
+  .ob-tab.is-active {
+    background: var(--w-tab-active); color: var(--w-title); font-weight: 600;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  }
+  .tab-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--w-file-active); }
+
+  .ob-body { position: relative; z-index: 3; flex: 1; display: flex; min-height: 0; }
+  .ob-ribbon {
+    width: 44px; border-right: 1px solid var(--w-divider);
+    display: flex; flex-direction: column; align-items: center; padding: 14px 0; gap: 16px;
+    color: var(--w-ui-muted); font-size: 15px;
+  }
+  .rb-prism {
+    width: 28px; height: 28px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--w-h1); background: color-mix(in srgb, var(--w-h1) 18%, transparent);
+  }
+  .ob-sidebar {
+    width: 240px; border-right: 1px solid var(--w-divider);
+    padding: 16px 12px; display: flex; flex-direction: column; gap: 4px;
+  }
+  .vault-lbl { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; color: var(--w-ui-muted); padding: 0 8px 8px; }
+  .nf { font-size: 14px; font-weight: 600; color: var(--w-folder); padding: 5px 8px; }
+  .ni { font-size: 13.5px; color: var(--w-file); padding: 5px 10px 5px 22px; border-radius: 8px; }
+  .ni.is-active {
+    color: var(--w-file-active); font-weight: 600;
+    background: color-mix(in srgb, var(--w-file-active) 15%, transparent);
+  }
+
+  .ob-editor { flex: 1; padding: 24px 52px; }
+  .bc { font-size: 12px; color: var(--w-ui-muted); margin-bottom: 14px; }
+  .bc span:first-child { color: color-mix(in srgb, var(--w-folder) 85%, var(--w-file)); }
+  .bc span:last-child { color: var(--w-title); font-weight: 600; }
+  .d-title { font-size: 30px; font-weight: 700; color: var(--w-title); margin-bottom: 18px; }
+  .d-h1 {
+    font-size: 21px; font-weight: 700; color: var(--w-h1);
+    padding-bottom: 7px; margin: 14px 0 10px;
+    border-bottom: 1px solid color-mix(in srgb, var(--w-h1) 30%, transparent);
+  }
+  .d-h2 { font-size: 17px; font-weight: 600; color: var(--w-h2); margin: 16px 0 8px; }
+  .d-h3 { font-size: 15px; font-weight: 600; color: var(--w-h3); margin: 14px 0 7px; }
+  .d-hash { opacity: 0.44; font-weight: 400; margin-right: 5px; }
+  .d-p { font-size: 14.5px; line-height: 1.78; color: var(--w-body); margin-bottom: 10px; }
+  .d-b { color: var(--w-bold); font-weight: 650; }
+  .d-l { color: var(--w-link); border-bottom: 1px solid color-mix(in srgb, var(--w-link) 42%, transparent); }
+  .d-c {
+    font-family: "JetBrains Mono", "Consolas", monospace; font-size: 13px;
+    color: var(--w-code); background: color-mix(in srgb, var(--w-code) 14%, transparent);
+    padding: 2px 7px; border-radius: 5px;
+  }
+  .d-quote {
+    margin: 10px 0; padding: 9px 14px; border-left: 3px solid var(--w-h2);
+    background: var(--w-codeblock-bg); border-radius: 0 9px 9px 0; font-size: 13.5px; color: var(--w-body);
+  }
+  .d-pre {
+    margin-top: 10px; padding: 11px 14px; border-radius: 10px;
+    background: var(--w-codeblock-bg); border: 1px solid var(--w-divider);
+    font-family: "JetBrains Mono", "Consolas", monospace; font-size: 13px; line-height: 1.6;
+    white-space: pre-wrap; color: var(--w-body);
+  }
+  .tk { color: var(--w-h3); }
+  .tf { color: var(--w-h1); }
+  .ts { color: var(--w-code); }
+</style>
+</head>
+<body>
+<div id="canvas-wrap">
+  <canvas id="bg-fx" width="1280" height="640"></canvas>
+
+  <!-- Left Brand Lockup -->
+  <div class="brand-col">
+    <svg class="brand-emblem" viewBox="0 0 128 128" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="pgB" x1="20" y1="16" x2="108" y2="112" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#E6F4FF" stop-opacity="0.96"/>
+          <stop offset="45%" stop-color="#6EB8FF" stop-opacity="0.72"/>
+          <stop offset="100%" stop-color="#1E4DB8" stop-opacity="0.88"/>
+        </linearGradient>
+        <linearGradient id="pgF" x1="64" y1="16" x2="110" y2="104" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.78"/>
+          <stop offset="50%" stop-color="#7EE8D8" stop-opacity="0.60"/>
+          <stop offset="100%" stop-color="#F2C882" stop-opacity="0.74"/>
+        </linearGradient>
+      </defs>
+      <rect x="8" y="8" width="112" height="112" rx="28" fill="rgba(16, 28, 58, 0.84)" stroke="rgba(200,232,255,0.68)" stroke-width="1.6"/>
+      <polygon points="64,22 104,96 24,96" fill="url(#pgB)" stroke="rgba(255,255,255,0.75)" stroke-width="1.6" stroke-linejoin="round"/>
+      <polygon points="64,22 104,96 64,76" fill="url(#pgF)"/>
+      <line x1="64" y1="22" x2="64" y2="76" stroke="rgba(255,255,255,0.88)" stroke-width="1.2"/>
+    </svg>
+    <div class="brand-title">PrismGlass</div>
+    <div class="brand-zh">棱镜磨砂</div>
+    <div class="brand-en">Unified frosted glass &amp; multi-tier<br/>typography plugin for Obsidian</div>
+    <div class="feature-pills">
+      <span class="f-pill">单色系棱镜磨砂</span>
+      <span class="f-pill">4 层字体配色</span>
+      <span class="f-pill">Win/Mac 原生透视</span>
+      <span class="f-pill">深浅自动同步</span>
+    </div>
+    <div class="brand-meta">OPEN SOURCE · MIT · V0.2.0</div>
+  </div>
+
+  <!-- Right 5-Theme Stacked Deck -->
+  <div class="deck-stage" id="deck-stage"></div>
+</div>
+
+<script>
+(() => {
+  // Background Optical Rays & Subtle Stars anchored to Left Emblem (x=94, y=150)
+  const c = document.getElementById("bg-fx");
+  const ctx = c.getContext("2d");
+
+  // Dust particles
+  for (let i = 0; i < 42; i++) {
+    const s = (i + 1) * 7919 + 104729;
+    const x = (Math.abs(Math.sin(s) * 10000) % 1) * 1280;
+    const y = (Math.abs(Math.sin(s * 1.9) * 10000) % 1) * 640;
+    const r = 0.7 + (Math.abs(Math.sin(s * 2.7) * 10000) % 1) * 1.4;
+    ctx.fillStyle = `rgba(180, 220, 255, ${(0.12 + (i % 5) * 0.04).toFixed(2)})`;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Incoming light beam + refracted optical fan from left emblem across stacked deck
+  ctx.save();
+  ctx.globalCompositeOperation = "screen";
+  const ex = 94, ey = 172;
+  const inG = ctx.createLinearGradient(0, ey + 18, ex - 28, ey);
+  inG.addColorStop(0, "rgba(255,255,255,0)");
+  inG.addColorStop(1, "rgba(235,246,255,0.92)");
+  ctx.strokeStyle = inG;
+  ctx.lineWidth = 2.0;
+  ctx.shadowColor = "rgba(150,210,255,0.9)";
+  ctx.shadowBlur = 14;
+  ctx.beginPath();
+  ctx.moveTo(0, ey + 18);
+  ctx.lineTo(ex - 28, ey);
+  ctx.stroke();
+
+  const rays = [
+    { dy: -110, col: "rgba(124, 196, 255, 0.30)", w: 22 },
+    { dy: -18,  col: "rgba(110, 224, 207, 0.24)", w: 26 },
+    { dy: 78,   col: "rgba(169, 184, 255, 0.22)", w: 22 },
+    { dy: 165,  col: "rgba(232, 197, 132, 0.16)", w: 16 },
+  ];
+  for (const r of rays) {
+    const g = ctx.createLinearGradient(ex + 30, ey, 1180, ey + r.dy);
+    g.addColorStop(0, r.col);
+    g.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.strokeStyle = g;
+    ctx.lineWidth = r.w;
+    ctx.beginPath();
+    ctx.moveTo(ex + 30, ey);
+    ctx.lineTo(1180, ey + r.dy);
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  // 5 Stacked Signature Themes (arranged for clean visual depth & zero clipped titles!)
+  const CARDS = [
+    {
+      name: "极简黑曜 · Pure Obsidian",
+      isLight: false,
+      base: "#090a0e", glow1: "#363f54", glow2: "#4b5875", glow3: "#1f2533", glow4: "#66789c",
+      sheen: "#d8e5ff", prismTint: "#a9b8ff", stream: "-22%",
+      typo: { folder: "#e8c584", file: "#b4c3d8", fileActive: "#7cc4ff", title: "#f2f7ff", h1: "#7cc4ff", h2: "#6ee0cf", h3: "#a9b8ff", body: "#d5deeb", bold: "#f5d799", link: "#6cb6ff", code: "#8bd5ca" },
+      pos: { left: 20, top: 34, z: 2, tz: -180, rx: 5, ry: -13, rz: -1.4, scale: 0.84 },
+      tagSide: "top-left",
+    },
+    {
+      name: "深空灰银 · Space Gray",
+      isLight: false,
+      base: "#12151c", glow1: "#4c6080", glow2: "#647ba1", glow3: "#2e3a50", glow4: "#839bc2",
+      sheen: "#d6e4fa", prismTint: "#8ec5ff", stream: "-10%",
+      typo: { folder: "#8ec5ff", file: "#aebbc9", fileActive: "#ffffff", title: "#ffffff", h1: "#6eb4ff", h2: "#96cbff", h3: "#b9dcff", body: "#d3dce8", bold: "#f2f7ff", link: "#5caeff", code: "#87ccff" },
+      pos: { left: 70, top: 82, z: 4, tz: -120, rx: 5, ry: -12, rz: -0.9, scale: 0.88 },
+      tagSide: "top-left",
+    },
+    {
+      name: "静谧钢蓝 · Slate Blue",
+      isLight: false,
+      base: "#0e1726", glow1: "#295d96", glow2: "#3e80bd", glow3: "#1c406b", glow4: "#589cd9",
+      sheen: "#a6d8ff", prismTint: "#6ed8b8", stream: "8%",
+      typo: { folder: "#7fd4b8", file: "#b3c4bf", fileActive: "#a3f0d4", title: "#ebf8f4", h1: "#6ed8b8", h2: "#78c8e8", h3: "#a7d49c", body: "#d4dfdc", bold: "#a8edd5", link: "#6cc9d8", code: "#89dcc2" },
+      pos: { left: 262, top: 48, z: 6, tz: -70, rx: 5, ry: -11, rz: -0.5, scale: 0.90 },
+      tagSide: "top-right",
+    },
+    {
+      name: "冰雾银白 · Frosted Silver",
+      isLight: true,
+      base: "#edf1f7", glow1: "#9bbbe8", glow2: "#b7cef2", glow3: "#c5d4eb", glow4: "#dae7fb",
+      sheen: "#ffffff", prismTint: "#72abf5", stream: "16%",
+      typo: { folder: "#1b5ca8", file: "#525f72", fileActive: "#0c4a94", title: "#111a28", h1: "#1659a8", h2: "#2c6db8", h3: "#457ec2", body: "#222b38", bold: "#101826", link: "#1a66c2", code: "#2262a8" },
+      pos: { left: 266, top: 146, z: 8, tz: -15, rx: 4.5, ry: -10, rz: -0.2, scale: 0.92 },
+      tagSide: "bottom-right",
+    },
+    {
+      name: "深海午夜蓝 · Midnight Navy",
+      isLight: false,
+      base: "#070f2e", glow1: "#245cd4", glow2: "#2d7ee6", glow3: "#183e91", glow4: "#3c9dff",
+      sheen: "#8ad0ff", prismTint: "#6ee0cf", stream: "-2%",
+      typo: { folder: "#e8c584", file: "#b4c3d8", fileActive: "#7cc4ff", title: "#f2f7ff", h1: "#7cc4ff", h2: "#6ee0cf", h3: "#a9b8ff", body: "#d5deeb", bold: "#f5d799", link: "#6cb6ff", code: "#8bd5ca" },
+      pos: { left: 82, top: 214, z: 12, tz: 45, rx: 4, ry: -9, rz: -0.4, scale: 0.97 },
+      tagSide: "bottom-right",
+    },
+  ];
+
+  const deck = document.getElementById("deck-stage");
+
+  for (const card of CARDS) {
+    const wrap = document.createElement("div");
+    wrap.className = `deck-card ${card.isLight ? "is-light-card" : ""}`;
+    wrap.style.left = `${card.pos.left}px`;
+    wrap.style.top = `${card.pos.top}px`;
+    wrap.style.zIndex = String(card.pos.z);
+    wrap.style.transform = `translateZ(${card.pos.tz}px) rotateX(${card.pos.rx}deg) rotateY(${card.pos.ry}deg) rotateZ(${card.pos.rz}deg) scale(${card.pos.scale})`;
+
+    const win = document.createElement("div");
+    win.className = `ob-window ${card.isLight ? "is-light" : ""}`;
+    win.style.setProperty("--w-base", card.base);
+    win.style.setProperty("--w-glow1", card.glow1);
+    win.style.setProperty("--w-glow2", card.glow2);
+    win.style.setProperty("--w-glow3", card.glow3);
+    win.style.setProperty("--w-glow4", card.glow4);
+    win.style.setProperty("--w-sheen", card.sheen);
+    win.style.setProperty("--w-prism-tint", card.prismTint);
+    win.style.setProperty("--w-stream-pos", card.stream);
+    win.style.setProperty("--w-folder", card.typo.folder);
+    win.style.setProperty("--w-file", card.typo.file);
+    win.style.setProperty("--w-file-active", card.typo.fileActive);
+    win.style.setProperty("--w-title", card.typo.title);
+    win.style.setProperty("--w-h1", card.typo.h1);
+    win.style.setProperty("--w-h2", card.typo.h2);
+    win.style.setProperty("--w-h3", card.typo.h3);
+    win.style.setProperty("--w-body", card.typo.body);
+    win.style.setProperty("--w-bold", card.typo.bold);
+    win.style.setProperty("--w-link", card.typo.link);
+    win.style.setProperty("--w-code", card.typo.code);
+
+    win.innerHTML = `
+      <div class="ob-aura"></div>
+      <div class="ob-sheen"></div>
+      <div class="ob-stream"></div>
+      <div class="ob-titlebar">
+        <div class="tl-wrap">
+          <span class="tl" style="background:#ff5f57"></span>
+          <span class="tl" style="background:#febc2e"></span>
+          <span class="tl" style="background:#28c840"></span>
+        </div>
+        <div class="ob-tabs">
+          <div class="ob-tab is-active"><span class="tab-dot"></span>视觉架构设计.md</div>
+          <div class="ob-tab">STM32 电机控制.md</div>
+          <div class="ob-tab">CS224R 笔记.md</div>
+        </div>
+      </div>
+      <div class="ob-body">
+        <div class="ob-ribbon">
+          <div>⌕</div><div>◈</div><div>◫</div><div class="rb-prism">✦</div>
+        </div>
+        <div class="ob-sidebar">
+          <div class="vault-lbl">OBSIDIAN VAULT</div>
+          <div class="nf">▾ 嵌入式与机器人</div>
+          <div class="ni is-active">视觉架构设计.md</div>
+          <div class="ni">ROS2 节点通信笔记.md</div>
+          <div class="ni">STM32 外设与中断.md</div>
+          <div class="nf" style="margin-top:6px;">▾ 论文与深度阅读</div>
+          <div class="ni">CS224R 强化学习笔记.md</div>
+          <div class="ni">Attention 机制推导.md</div>
+        </div>
+        <div class="ob-editor">
+          <div class="bc"><span>嵌入式与机器人</span> / <span>视觉架构设计</span></div>
+          <div class="d-title">PrismGlass 光学界面设计</div>
+          <div class="d-h1"><span class="d-hash">#</span>一、单色系磨砂玻璃架构</div>
+          <p class="d-p">采用 <span class="d-b">HSL 单色系动态亮度阶梯</span> 与斜向棱镜流光，通过 <span class="d-c">backdrop-filter: blur(24px)</span> 呈现通透层次，详见 <span class="d-l">[[原生窗口材质引擎]]</span>。</p>
+          <div class="d-h2"><span class="d-hash">##</span>二、四层字体可读性体系</div>
+          <p class="d-p">目录、侧栏、标题 <span class="d-c">H1 → H2 → H3</span> 与正文清晰分层，深浅自动同步。</p>
+          <div class="d-h3"><span class="d-hash">###</span>三、跨平台原生窗口透视</div>
+          <div class="d-quote">Windows 11 Acrylic / Mica 与 macOS Vibrancy 统一封装，全屏自动保护。</div>
+          <div class="d-pre"><span class="tk">const</span> win = <span class="tf">acquireElectronWindow</span>();
+win.<span class="tf">setBackgroundMaterial</span>(<span class="ts">"acrylic"</span>);</div>
+        </div>
+      </div>
+    `;
+
+    const tag = document.createElement("div");
+    tag.className = "deck-tag";
+    tag.textContent = card.name;
+    if (card.tagSide === "top-left") {
+      tag.style.top = "6px";
+      tag.style.bottom = "auto";
+      tag.style.left = "52px";
+      tag.style.right = "auto";
+    } else if (card.tagSide === "top-right") {
+      tag.style.top = "6px";
+      tag.style.bottom = "auto";
+      tag.style.right = "12px";
+    }
+    wrap.appendChild(win);
+    wrap.appendChild(tag);
+    deck.appendChild(wrap);
+  }
+})();
+</script>
+</body>
+</html>

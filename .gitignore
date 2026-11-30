@@ -1,0 +1,7 @@
+node_modules/
+promo/node_modules/
+promo/output/
+main.js
+data.json
+.DS_Store
+*.log

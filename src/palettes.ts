@@ -1,0 +1,561 @@
+import {
+  GlassPaletteColors,
+  GlassPresetId,
+  TypographyColors,
+  TypographyPresetId,
+} from "./types";
+
+export interface GlassPresetMeta {
+  id: GlassPresetId;
+  labelZh: string;
+  labelEn: string;
+  mode: "auto" | "dark" | "light" | "custom";
+  swatch: [string, string, string]; // [base, glow1, accent]
+  colors?: GlassPaletteColors;
+}
+
+export interface TypographyPresetMeta {
+  id: TypographyPresetId;
+  labelZh: string;
+  labelEn: string;
+  descZh: string;
+  descEn: string;
+  dark: TypographyColors;
+  light: TypographyColors;
+}
+
+export const GLASS_PRESETS: readonly GlassPresetMeta[] = [
+  {
+    id: "auto",
+    labelZh: "自动明暗",
+    labelEn: "Auto",
+    mode: "auto",
+    swatch: ["#14161a", "#2f3644", "#f2f4f7"],
+  },
+  {
+    id: "midnight-navy",
+    labelZh: "深海午夜蓝",
+    labelEn: "Midnight Navy",
+    mode: "dark",
+    swatch: ["#070f2e", "#245cd4", "#8ad0ff"],
+    colors: {
+      base: "#070f2e",
+      glow1: "#245cd4",
+      glow2: "#2d7ee6",
+      glow3: "#183e91",
+      glow4: "#3c9dff",
+      sheen: "#8ad0ff",
+      accent: "#7cc4ff",
+      accentHover: "#a4d7ff",
+    },
+  },
+  {
+    id: "space-gray",
+    labelZh: "深空灰银",
+    labelEn: "Space Gray",
+    mode: "dark",
+    swatch: ["#12151c", "#4b5d7a", "#c8d8f0"],
+    colors: {
+      base: "#12151c",
+      glow1: "#475874",
+      glow2: "#5d7294",
+      glow3: "#2c374b",
+      glow4: "#768cb0",
+      sheen: "#c8d8f0",
+      accent: "#9fb7d3",
+      accentHover: "#bad0e8",
+    },
+  },
+  {
+    id: "pure-obsidian",
+    labelZh: "极简黑曜",
+    labelEn: "Pure Obsidian",
+    mode: "dark",
+    swatch: ["#090a0e", "#343c4f", "#b9c7e0"],
+    colors: {
+      base: "#090a0e",
+      glow1: "#31384a",
+      glow2: "#424c64",
+      glow3: "#1e2330",
+      glow4: "#586682",
+      sheen: "#b9c7e0",
+      accent: "#b8c7dc",
+      accentHover: "#d2ddeb",
+    },
+  },
+  {
+    id: "slate-blue",
+    labelZh: "静谧钢蓝",
+    labelEn: "Slate Blue",
+    mode: "dark",
+    swatch: ["#0e1726", "#2c5f99", "#9cd0ff"],
+    colors: {
+      base: "#0e1726",
+      glow1: "#29578c",
+      glow2: "#3b76b0",
+      glow3: "#1c3c66",
+      glow4: "#5292cf",
+      sheen: "#9cd0ff",
+      accent: "#7da6d8",
+      accentHover: "#9bc0ec",
+    },
+  },
+  {
+    id: "warm-charcoal",
+    labelZh: "暖炭玄岩",
+    labelEn: "Warm Charcoal",
+    mode: "dark",
+    swatch: ["#161411", "#66533e", "#f0d7b2"],
+    colors: {
+      base: "#161411",
+      glow1: "#594937",
+      glow2: "#735e45",
+      glow3: "#3d3226",
+      glow4: "#8c7252",
+      sheen: "#f0d7b2",
+      accent: "#d4bc9c",
+      accentHover: "#e6d4bc",
+    },
+  },
+  {
+    id: "frosted-silver",
+    labelZh: "冰雾银白",
+    labelEn: "Frosted Silver",
+    mode: "light",
+    swatch: ["#edf1f7", "#9fbce8", "#ffffff"],
+    colors: {
+      base: "#edf1f7",
+      glow1: "#9fbce8",
+      glow2: "#b7cef2",
+      glow3: "#c5d4eb",
+      glow4: "#dae7fb",
+      sheen: "#ffffff",
+      accent: "#42638a",
+      accentHover: "#334f72",
+    },
+  },
+  {
+    id: "mist-blue",
+    labelZh: "清冷雾蓝",
+    labelEn: "Mist Blue",
+    mode: "light",
+    swatch: ["#e8f1fb", "#78aef5", "#ffffff"],
+    colors: {
+      base: "#e8f1fb",
+      glow1: "#78aef5",
+      glow2: "#9ec7fb",
+      glow3: "#b2d1f7",
+      glow4: "#cce2fc",
+      sheen: "#ffffff",
+      accent: "#2e64a8",
+      accentHover: "#22508a",
+    },
+  },
+  {
+    id: "warm-alabaster",
+    labelZh: "暖白画册",
+    labelEn: "Warm Alabaster",
+    mode: "light",
+    swatch: ["#f5f0e6", "#dec6a2", "#fffaf0"],
+    colors: {
+      base: "#f5f0e6",
+      glow1: "#dec6a2",
+      glow2: "#ebd6b7",
+      glow3: "#e5d4bc",
+      glow4: "#f2e5d0",
+      sheen: "#fffaf0",
+      accent: "#7c6244",
+      accentHover: "#644d34",
+    },
+  },
+  {
+    id: "custom",
+    labelZh: "自定义单色",
+    labelEn: "Custom Hue",
+    mode: "custom",
+    swatch: ["#081137", "#1a3566", "#7cc4ff"],
+  },
+];
+
+export const TYPOGRAPHY_PRESETS: readonly TypographyPresetMeta[] = [
+  {
+    id: "starlight",
+    labelZh: "星海冷玉",
+    labelEn: "Starlight Azure",
+    descZh: "香槟金目录 × 冰海蓝/青玉/星雾标题 × 柔雾白正文",
+    descEn: "Champagne folders, azure/jade/indigo headings, soft mist body",
+    dark: {
+      folder: "#e8c584",
+      file: "#b4c3d8",
+      fileActive: "#7cc4ff",
+      noteTitle: "#f2f7ff",
+      h1: "#7cc4ff",
+      h2: "#6ee0cf",
+      h3: "#a9b8ff",
+      h4: "#8fa8c8",
+      body: "#d5deeb",
+      bold: "#f5d799",
+      italic: "#b8cbe2",
+      link: "#6cb6ff",
+      code: "#8bd5ca",
+    },
+    light: {
+      folder: "#9a6318",
+      file: "#4b586e",
+      fileActive: "#1d5bbf",
+      noteTitle: "#142033",
+      h1: "#1d5bbf",
+      h2: "#147a73",
+      h3: "#4b59b5",
+      h4: "#5a6c85",
+      body: "#252e3d",
+      bold: "#8a5210",
+      italic: "#465872",
+      link: "#2264c9",
+      code: "#16756f",
+    },
+  },
+  {
+    id: "apple",
+    labelZh: "苹果极简",
+    labelEn: "macOS Native",
+    descZh: "纯正单色系蓝白阶梯，极简克制零杂色",
+    descEn: "Restrained monochrome Apple blue-silver hierarchy",
+    dark: {
+      folder: "#8ec5ff",
+      file: "#aebbc9",
+      fileActive: "#ffffff",
+      noteTitle: "#ffffff",
+      h1: "#6eb4ff",
+      h2: "#96cbff",
+      h3: "#b9dcff",
+      h4: "#8da2ba",
+      body: "#d3dce8",
+      bold: "#f2f7ff",
+      italic: "#b4c5db",
+      link: "#5caeff",
+      code: "#87ccff",
+    },
+    light: {
+      folder: "#1b5ca8",
+      file: "#525f72",
+      fileActive: "#0c4a94",
+      noteTitle: "#111a28",
+      h1: "#1659a8",
+      h2: "#2c6db8",
+      h3: "#457ec2",
+      h4: "#5e7491",
+      body: "#222b38",
+      bold: "#101826",
+      italic: "#465870",
+      link: "#1a66c2",
+      code: "#2262a8",
+    },
+  },
+  {
+    id: "amber",
+    labelZh: "琥珀书卷",
+    labelEn: "Amber Scholar",
+    descZh: "暖金琥珀标题 × 低蓝光米白正文，适合长文护眼",
+    descEn: "Warm amber-gold headings with low-blue-light ivory ink",
+    dark: {
+      folder: "#ebb878",
+      file: "#c0b9ae",
+      fileActive: "#fae0b4",
+      noteTitle: "#fbf0dc",
+      h1: "#f0b86e",
+      h2: "#e29f79",
+      h3: "#cdb98c",
+      h4: "#a89c88",
+      body: "#ddd8ce",
+      bold: "#f8d396",
+      italic: "#cbc0ae",
+      link: "#e8b26b",
+      code: "#d9b785",
+    },
+    light: {
+      folder: "#9b5c1c",
+      file: "#5c5347",
+      fileActive: "#7d4510",
+      noteTitle: "#231b12",
+      h1: "#965315",
+      h2: "#a65a37",
+      h3: "#7c6838",
+      h4: "#6f6454",
+      body: "#2c261f",
+      bold: "#7f4310",
+      italic: "#5d5142",
+      link: "#9a5b1e",
+      code: "#835628",
+    },
+  },
+  {
+    id: "forest",
+    labelZh: "松林青岚",
+    labelEn: "Nordic Forest",
+    descZh: "松石青绿 × 冰川晴蓝 × 清爽理工笔记感",
+    descEn: "Calm emerald, glacier blue, and sage green hierarchy",
+    dark: {
+      folder: "#7fd4b8",
+      file: "#b3c4bf",
+      fileActive: "#a3f0d4",
+      noteTitle: "#ebf8f4",
+      h1: "#6ed8b8",
+      h2: "#78c8e8",
+      h3: "#a7d49c",
+      h4: "#88a9a0",
+      body: "#d4dfdc",
+      bold: "#a8edd5",
+      italic: "#b2ccc5",
+      link: "#6cc9d8",
+      code: "#89dcc2",
+    },
+    light: {
+      folder: "#187058",
+      file: "#4b5e59",
+      fileActive: "#105e4a",
+      noteTitle: "#142420",
+      h1: "#13735a",
+      h2: "#1f6c8c",
+      h3: "#45763c",
+      h4: "#58736b",
+      body: "#212e2b",
+      bold: "#105e4a",
+      italic: "#466059",
+      link: "#1b6e7d",
+      code: "#1a725c",
+    },
+  },
+  {
+    id: "morandi",
+    labelZh: "莫兰迪暮紫",
+    labelEn: "Morandi Dusk",
+    descZh: "低饱和薰衣草紫 × 灰雾蓝 × 烟粉玫瑰，柔和高级",
+    descEn: "Soft low-saturation lavender, mist blue, and dusty rose",
+    dark: {
+      folder: "#cbb3ff",
+      file: "#b8bbce",
+      fileActive: "#e2d4ff",
+      noteTitle: "#f2edff",
+      h1: "#bda8ff",
+      h2: "#9ec5f8",
+      h3: "#e3aec2",
+      h4: "#9c9db8",
+      body: "#d8d9e5",
+      bold: "#e5d6ff",
+      italic: "#c2c0d8",
+      link: "#a6b6ff",
+      code: "#dbb4c9",
+    },
+    light: {
+      folder: "#674ea7",
+      file: "#55586d",
+      fileActive: "#563d94",
+      noteTitle: "#1e1c2b",
+      h1: "#624aa1",
+      h2: "#3b699e",
+      h3: "#9c516f",
+      h4: "#676882",
+      body: "#282736",
+      bold: "#523b8f",
+      italic: "#565470",
+      link: "#4a5bb0",
+      code: "#8c4a6b",
+    },
+  },
+  {
+    id: "tokyo",
+    labelZh: "极客夜色",
+    labelEn: "Tokyo Scholar",
+    descZh: "经典 Tokyo Night 灵感，技术文档与代码扫读区分度最高",
+    descEn: "High-clarity technical hierarchy inspired by Tokyo Night",
+    dark: {
+      folder: "#e0af68",
+      file: "#a9b6d6",
+      fileActive: "#7dcfff",
+      noteTitle: "#e4ebff",
+      h1: "#7aa2f7",
+      h2: "#73daca",
+      h3: "#bb9af7",
+      h4: "#89a1c9",
+      body: "#d2daf0",
+      bold: "#ffad75",
+      italic: "#b5c1e0",
+      link: "#7dcfff",
+      code: "#9ece6a",
+    },
+    light: {
+      folder: "#8c5e16",
+      file: "#4b5670",
+      fileActive: "#166699",
+      noteTitle: "#172038",
+      h1: "#2e5cb8",
+      h2: "#17786a",
+      h3: "#6c4db8",
+      h4: "#58698a",
+      body: "#242c3e",
+      bold: "#b0541a",
+      italic: "#4d5975",
+      link: "#1b6fa3",
+      code: "#46751d",
+    },
+  },
+];
+
+function parseHex(hex: string): [number, number, number] {
+  const clean = hex.replace("#", "");
+  const r = parseInt(clean.slice(0, 2), 16) || 0;
+  const g = parseInt(clean.slice(2, 4), 16) || 0;
+  const b = parseInt(clean.slice(4, 6), 16) || 0;
+  return [r, g, b];
+}
+
+function toHex(r: number, g: number, b: number): string {
+  const clamp = (n: number) => Math.max(0, Math.min(255, Math.round(n)));
+  return (
+    "#" +
+    [clamp(r), clamp(g), clamp(b)]
+      .map((n) => n.toString(16).padStart(2, "0"))
+      .join("")
+  );
+}
+
+export function mixHex(hexA: string, hexB: string, weightA: number): string {
+  const [r1, g1, b1] = parseHex(hexA);
+  const [r2, g2, b2] = parseHex(hexB);
+  const w = Math.max(0, Math.min(1, weightA));
+  return toHex(r1 * w + r2 * (1 - w), g1 * w + g2 * (1 - w), b1 * w + b2 * (1 - w));
+}
+
+function rgbToHsl(r: number, g: number, b: number): [number, number, number] {
+  const rn = r / 255;
+  const gn = g / 255;
+  const bn = b / 255;
+  const max = Math.max(rn, gn, bn);
+  const min = Math.min(rn, gn, bn);
+  const l = (max + min) / 2;
+  if (max === min) return [0, 0, l];
+  const d = max - min;
+  const s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+  let h = 0;
+  if (max === rn) h = ((gn - bn) / d + (gn < bn ? 6 : 0)) / 6;
+  else if (max === gn) h = ((bn - rn) / d + 2) / 6;
+  else h = ((rn - gn) / d + 4) / 6;
+  return [h * 360, s, l];
+}
+
+function hslToHex(h: number, s: number, l: number): string {
+  const hn = ((h % 360) + 360) % 360;
+  const sn = Math.max(0, Math.min(1, s));
+  const ln = Math.max(0, Math.min(1, l));
+  const c = (1 - Math.abs(2 * ln - 1)) * sn;
+  const x = c * (1 - Math.abs(((hn / 60) % 2) - 1));
+  const m = ln - c / 2;
+  let r = 0;
+  let g = 0;
+  let b = 0;
+  if (hn < 60) [r, g, b] = [c, x, 0];
+  else if (hn < 120) [r, g, b] = [x, c, 0];
+  else if (hn < 180) [r, g, b] = [0, c, x];
+  else if (hn < 240) [r, g, b] = [0, x, c];
+  else if (hn < 300) [r, g, b] = [x, 0, c];
+  else [r, g, b] = [c, 0, x];
+  return toHex((r + m) * 255, (g + m) * 255, (b + m) * 255);
+}
+
+export function isLightHexColor(hex: string): boolean {
+  const [r, g, b] = parseHex(hex);
+  const perceived = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  return perceived >= 145;
+}
+
+export function getPresetTargetScheme(
+  presetId: GlassPresetId,
+  customBase: string
+): "obsidian" | "moonstone" | null {
+  if (presetId === "auto") return null;
+  if (presetId === "custom") {
+    return isLightHexColor(customBase) ? "moonstone" : "obsidian";
+  }
+  const meta = GLASS_PRESETS.find((p) => p.id === presetId);
+  if (meta?.mode === "dark") return "obsidian";
+  if (meta?.mode === "light") return "moonstone";
+  return null;
+}
+
+export function deriveCustomGlassPalette(
+  baseHex: string,
+  glowHex: string,
+  isDark: boolean
+): GlassPaletteColors {
+  const [gr, gg, gb] = parseHex(glowHex);
+  const [h, s, l] = rgbToHsl(gr, gg, gb);
+
+  if (isDark) {
+    // Ensure luminous depth even when user selects a very dark glow color
+    const glow1L = Math.max(0.42, Math.min(0.62, l + 0.22));
+    const glow2L = Math.max(0.48, Math.min(0.68, l + 0.28));
+    const glow3L = Math.max(0.28, Math.min(0.46, l + 0.12));
+    const glow4L = Math.max(0.54, Math.min(0.74, l + 0.34));
+    const sat = Math.max(0.28, Math.min(0.78, s + 0.08));
+
+    const glow1 = hslToHex(h, sat, glow1L);
+    const glow2 = hslToHex(h + 10, sat * 0.95, glow2L);
+    const glow3 = hslToHex(h - 8, sat * 0.85, glow3L);
+    const glow4 = hslToHex(h + 14, sat * 0.9, glow4L);
+    const sheen = hslToHex(h + 10, Math.min(0.85, sat), 0.78);
+    const accent = hslToHex(h + 6, Math.min(0.82, sat), 0.72);
+    const accentHover = hslToHex(h + 6, Math.min(0.86, sat), 0.82);
+
+    return { base: baseHex, glow1, glow2, glow3, glow4, sheen, accent, accentHover };
+  }
+
+  // Light mode single-hue luminous wash
+  const glow1L = Math.max(0.68, Math.min(0.82, l));
+  const glow2L = Math.max(0.76, Math.min(0.88, l + 0.07));
+  const glow3L = Math.max(0.78, Math.min(0.90, l + 0.09));
+  const glow4L = Math.max(0.85, Math.min(0.95, l + 0.14));
+  const sat = Math.max(0.22, Math.min(0.65, s));
+
+  const glow1 = hslToHex(h, sat, glow1L);
+  const glow2 = hslToHex(h + 8, sat * 0.9, glow2L);
+  const glow3 = hslToHex(h - 8, sat * 0.8, glow3L);
+  const glow4 = hslToHex(h + 10, sat * 0.75, glow4L);
+  const sheen = "#ffffff";
+  const accent = hslToHex(h, Math.max(0.32, Math.min(0.68, sat)), 0.42);
+  const accentHover = hslToHex(h, Math.max(0.36, Math.min(0.72, sat)), 0.34);
+
+  return { base: baseHex, glow1, glow2, glow3, glow4, sheen, accent, accentHover };
+}
+
+export function resolveGlassPalette(
+  presetId: GlassPresetId,
+  customBase: string,
+  customGlow: string,
+  isDark: boolean
+): GlassPaletteColors {
+  if (presetId === "custom") {
+    return deriveCustomGlassPalette(customBase, customGlow, isDark);
+  }
+  const effectiveId: GlassPresetId =
+    presetId === "auto" ? (isDark ? "space-gray" : "frosted-silver") : presetId;
+  const found = GLASS_PRESETS.find((p) => p.id === effectiveId && p.colors);
+  if (found?.colors) {
+    return found.colors;
+  }
+  return isDark
+    ? GLASS_PRESETS.find((p) => p.id === "space-gray")!.colors!
+    : GLASS_PRESETS.find((p) => p.id === "frosted-silver")!.colors!;
+}
+
+export function resolveTypographyColors(
+  presetId: TypographyPresetId,
+  customColors: TypographyColors,
+  isDark: boolean
+): TypographyColors {
+  if (presetId === "custom") {
+    return customColors;
+  }
+  const preset = TYPOGRAPHY_PRESETS.find((p) => p.id === presetId) ?? TYPOGRAPHY_PRESETS[0];
+  return isDark ? preset.dark : preset.light;
+}

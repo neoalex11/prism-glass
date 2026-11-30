@@ -1,0 +1,2215 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1920, height=1080, initial-scale=1.0" />
+<title>PrismGlass — Cinematic Promo Stage v2</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    background: #04060d;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei UI", "Segoe UI", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    color: #eef3fb;
+    user-select: none;
+  }
+
+  #stage {
+    position: relative;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    background: radial-gradient(ellipse 90% 80% at 50% 45%, #0c1328 0%, #060913 62%, #03050a 100%);
+  }
+
+  /* Optical Canvas: Studio Backdrop, Dust & Prism Beams */
+  #fx-canvas {
+    position: absolute;
+    inset: 0;
+    width: 1920px;
+    height: 1080px;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  /* Foreground Optical Overlay Canvas (for Scene 0 Beam Striking Window Corner & Refracting Out!) */
+  #fg-canvas {
+    position: absolute;
+    inset: 0;
+    width: 1920px;
+    height: 1080px;
+    z-index: 25;
+    pointer-events: none;
+  }
+
+  /* Simulated Abstract Desktop Backdrop behind Obsidian Window (for Acrylic Translucency Demo) */
+  #desktop-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    opacity: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(ellipse 48% 55% at 24% 34%, rgba(56, 146, 255, 0.58) 0%, transparent 68%),
+      radial-gradient(ellipse 46% 52% at 74% 32%, rgba(45, 212, 191, 0.44) 0%, transparent 68%),
+      radial-gradient(ellipse 52% 46% at 52% 76%, rgba(139, 92, 246, 0.42) 0%, transparent 70%),
+      radial-gradient(circle at 62% 24%, rgba(251, 191, 36, 0.34) 0%, transparent 34%),
+      linear-gradient(135deg, #0b1630 0%, #102446 48%, #0a1428 100%);
+  }
+
+  .desk-orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(28px);
+  }
+  .desk-orb-1 { width: 460px; height: 460px; left: 260px; top: 180px; background: rgba(74, 173, 255, 0.48); }
+  .desk-orb-2 { width: 520px; height: 520px; right: 240px; top: 220px; background: rgba(66, 224, 200, 0.38); }
+  .desk-orb-3 { width: 420px; height: 420px; left: 740px; bottom: 120px; background: rgba(164, 130, 255, 0.38); }
+
+  /* 3D Perspective Container for Primary Obsidian Showcase Window */
+  #window-camera {
+    position: absolute;
+    inset: 0;
+    z-index: 8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    perspective: 2200px;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  #ob-window-wrap {
+    position: relative;
+    width: 1400px;
+    height: 850px;
+    transform-style: preserve-3d;
+    will-change: transform, opacity, filter;
+  }
+
+  /* Authentic Obsidian Window Mockup with Enhanced PrismGlass Optics */
+  .ob-window {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 18px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    border: 1.2px solid color-mix(in srgb, var(--w-sheen) 38%, rgba(255, 255, 255, 0.16));
+    box-shadow:
+      0 44px 115px rgba(0, 0, 0, 0.76),
+      0 0 88px color-mix(in srgb, var(--w-glow1) 34%, transparent),
+      inset 0 1.2px 0 color-mix(in srgb, var(--w-sheen) 55%, rgba(255, 255, 255, 0.25)),
+      inset 1px 0 0 color-mix(in srgb, var(--w-sheen) 26%, transparent);
+    backdrop-filter: blur(26px) saturate(1.25);
+    -webkit-backdrop-filter: blur(26px) saturate(1.25);
+    --w-base: #070f2e;
+    --w-glow1: #245cd4;
+    --w-glow2: #2d7ee6;
+    --w-glow3: #183e91;
+    --w-glow4: #3c9dff;
+    --w-sheen: #8ad0ff;
+    --w-prism-tint: #6ee0cf;
+    --w-glow-strength: 0.85;
+    --w-sheen-strength: 0.82;
+    --w-base-opacity: 0.82;
+    --w-stream-pos: 0%;
+    --w-bevel-glow: 0.45;
+    --w-folder: #e8c584;
+    --w-file: #b4c3d8;
+    --w-file-active: #7cc4ff;
+    --w-title: #f2f7ff;
+    --w-h1: #7cc4ff;
+    --w-h2: #6ee0cf;
+    --w-h3: #a9b8ff;
+    --w-body: #d5deeb;
+    --w-bold: #f5d799;
+    --w-link: #6cb6ff;
+    --w-code: #8bd5ca;
+    --w-ui-muted: rgba(210, 224, 245, 0.56);
+    --w-divider: rgba(255, 255, 255, 0.08);
+    --w-tab-active: rgba(255, 255, 255, 0.12);
+    --w-codeblock-bg: rgba(255, 255, 255, 0.055);
+  }
+
+  .ob-window.is-light {
+    border-color: rgba(255, 255, 255, 0.92);
+    box-shadow:
+      0 38px 100px rgba(10, 22, 46, 0.44),
+      0 0 80px color-mix(in srgb, var(--w-glow1) 36%, transparent),
+      inset 0 1.5px 0 rgba(255, 255, 255, 0.96),
+      inset 1px 0 0 rgba(255, 255, 255, 0.65);
+    --w-ui-muted: rgba(35, 50, 75, 0.56);
+    --w-divider: rgba(20, 35, 60, 0.085);
+    --w-tab-active: rgba(255, 255, 255, 0.78);
+    --w-codeblock-bg: rgba(20, 35, 60, 0.05);
+  }
+
+  /* Window Ambient Aura Layer */
+  .ob-aura {
+    position: absolute;
+    inset: -16%;
+    z-index: 0;
+    background-color: color-mix(in srgb, var(--w-base) calc(var(--w-base-opacity) * 100%), transparent);
+    background-image:
+      radial-gradient(ellipse 68% 58% at 15% 12%, color-mix(in srgb, var(--w-glow1) calc(var(--w-glow-strength) * 84%), transparent) 0%, transparent 68%),
+      radial-gradient(ellipse 62% 54% at 86% 15%, color-mix(in srgb, var(--w-glow2) calc(var(--w-glow-strength) * 70%), transparent) 0%, transparent 66%),
+      radial-gradient(ellipse 70% 58% at 80% 88%, color-mix(in srgb, var(--w-glow3) calc(var(--w-glow-strength) * 72%), transparent) 0%, transparent 70%),
+      radial-gradient(ellipse 58% 48% at 16% 86%, color-mix(in srgb, var(--w-glow4) calc(var(--w-glow-strength) * 54%), transparent) 0%, transparent 66%);
+    filter: blur(48px) saturate(1.18);
+    pointer-events: none;
+  }
+
+  /* Enhanced Static + Dynamic Optical Prism Light-Stream Layer (棱镜流光) */
+  .ob-sheen {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background-image:
+      /* Top skylight caustic */
+      radial-gradient(ellipse 78% 28% at 50% -4%, color-mix(in srgb, var(--w-sheen) calc(var(--w-sheen-strength) * 40%), transparent) 0%, transparent 72%),
+      /* Corner bevel specular glow (top-left & bottom-right) */
+      radial-gradient(circle at 0% 0%, color-mix(in srgb, var(--w-sheen) calc(var(--w-bevel-glow) * 62%), transparent) 0%, transparent 32%),
+      radial-gradient(circle at 100% 100%, color-mix(in srgb, var(--w-prism-tint) calc(var(--w-bevel-glow) * 42%), transparent) 0%, transparent 30%),
+      /* Primary diagonal prism band */
+      linear-gradient(
+        125deg,
+        transparent 16%,
+        color-mix(in srgb, var(--w-sheen) calc(var(--w-sheen-strength) * 18%), transparent) 28%,
+        color-mix(in srgb, #ffffff calc(var(--w-sheen-strength) * 26%), transparent) 34%,
+        color-mix(in srgb, var(--w-prism-tint) calc(var(--w-sheen-strength) * 20%), transparent) 40%,
+        transparent 52%
+      ),
+      /* Secondary slim counter-refraction streak */
+      linear-gradient(
+        135deg,
+        transparent 62%,
+        color-mix(in srgb, var(--w-sheen) calc(var(--w-sheen-strength) * 22%), transparent) 70%,
+        color-mix(in srgb, #ffffff calc(var(--w-sheen-strength) * 18%), transparent) 72.5%,
+        transparent 80%
+      ),
+      /* Micro glass grain */
+      radial-gradient(rgba(255, 255, 255, 0.032) 0.6px, transparent 0.6px);
+    background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 3px 3px;
+  }
+
+  .ob-window.is-light .ob-sheen {
+    background-image:
+      radial-gradient(ellipse 80% 30% at 50% -4%, color-mix(in srgb, #ffffff calc(var(--w-sheen-strength) * 82%), transparent) 0%, transparent 72%),
+      radial-gradient(circle at 0% 0%, color-mix(in srgb, #ffffff calc(var(--w-bevel-glow) * 85%), transparent) 0%, transparent 34%),
+      radial-gradient(circle at 100% 100%, color-mix(in srgb, var(--w-glow1) calc(var(--w-bevel-glow) * 58%), transparent) 0%, transparent 34%),
+      linear-gradient(
+        125deg,
+        transparent 16%,
+        color-mix(in srgb, var(--w-glow1) calc(var(--w-sheen-strength) * 32%), transparent) 27%,
+        color-mix(in srgb, #ffffff calc(var(--w-sheen-strength) * 76%), transparent) 34%,
+        color-mix(in srgb, var(--w-prism-tint) calc(var(--w-sheen-strength) * 28%), transparent) 41%,
+        transparent 54%
+      ),
+      linear-gradient(
+        135deg,
+        transparent 62%,
+        color-mix(in srgb, #ffffff calc(var(--w-sheen-strength) * 68%), transparent) 71%,
+        transparent 81%
+      );
+  }
+
+  /* Animated Sweeping Prism Light-Stream Layer (glides across every window!) */
+  .ob-prism-stream {
+    position: absolute;
+    inset: -20% -50%;
+    z-index: 4;
+    pointer-events: none;
+    mix-blend-mode: screen;
+    transform: translateX(var(--w-stream-pos, 0%)) skewX(-22deg);
+    background: linear-gradient(
+      90deg,
+      transparent 34%,
+      color-mix(in srgb, var(--w-glow2) calc(var(--w-sheen-strength) * 26%), transparent) 44%,
+      color-mix(in srgb, var(--w-sheen) calc(var(--w-sheen-strength) * 42%), transparent) 48.5%,
+      color-mix(in srgb, #ffffff calc(var(--w-sheen-strength) * 46%), transparent) 50%,
+      color-mix(in srgb, var(--w-prism-tint) calc(var(--w-sheen-strength) * 32%), transparent) 52.5%,
+      transparent 63%
+    );
+  }
+  .ob-window.is-light .ob-prism-stream {
+    mix-blend-mode: normal;
+    background: linear-gradient(
+      90deg,
+      transparent 35%,
+      color-mix(in srgb, var(--w-glow1) calc(var(--w-sheen-strength) * 26%), transparent) 44%,
+      color-mix(in srgb, #ffffff calc(var(--w-sheen-strength) * 72%), transparent) 50%,
+      color-mix(in srgb, var(--w-glow2) calc(var(--w-sheen-strength) * 24%), transparent) 55%,
+      transparent 64%
+    );
+  }
+
+  /* Crisp Beveled Prismatic Edge Highlight Ring (棱角折光边框) */
+  .ob-bevel-ring {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    border-radius: 18px;
+    pointer-events: none;
+    box-shadow:
+      inset 0 1.5px 0 color-mix(in srgb, #ffffff calc(var(--w-bevel-glow) * 75%), transparent),
+      inset 1.5px 0 0 color-mix(in srgb, var(--w-sheen) calc(var(--w-bevel-glow) * 65%), transparent),
+      inset 0 -1px 0 color-mix(in srgb, var(--w-prism-tint) calc(var(--w-bevel-glow) * 40%), transparent),
+      inset -1px 0 0 color-mix(in srgb, var(--w-glow1) calc(var(--w-bevel-glow) * 45%), transparent);
+  }
+
+  /* Titlebar */
+  .ob-titlebar {
+    position: relative;
+    z-index: 3;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+    gap: 12px;
+    border-bottom: 0.5px solid var(--w-divider);
+  }
+
+  .traffic-lights {
+    display: flex;
+    gap: 8px;
+    margin-right: 10px;
+  }
+  .tl { width: 12px; height: 12px; border-radius: 50%; }
+  .tl-r { background: #ff5f57; }
+  .tl-y { background: #febc2e; }
+  .tl-g { background: #28c840; }
+
+  .ob-tabs {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: 224px;
+  }
+  .ob-tab {
+    height: 30px;
+    padding: 0 14px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--w-file);
+  }
+  .ob-tab.is-active {
+    background: var(--w-tab-active);
+    color: var(--w-title);
+    font-weight: 600;
+    box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.28), 0 2px 8px rgba(0, 0, 0, 0.12);
+  }
+  .tab-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--w-file-active); }
+
+  /* Workspace Body */
+  .ob-body {
+    position: relative;
+    z-index: 3;
+    flex: 1;
+    display: flex;
+    min-height: 0;
+  }
+
+  .ob-ribbon {
+    width: 46px;
+    border-right: 0.5px solid var(--w-divider);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 14px 0;
+    gap: 16px;
+    color: var(--w-ui-muted);
+    font-size: 15px;
+  }
+  .ribbon-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .ribbon-icon.is-prism {
+    color: var(--w-h1);
+    background: color-mix(in srgb, var(--w-h1) 16%, transparent);
+    box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.25);
+  }
+
+  /* File Explorer Sidebar */
+  .ob-sidebar {
+    width: 268px;
+    border-right: 0.5px solid var(--w-divider);
+    padding: 16px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .vault-header {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--w-ui-muted);
+    padding: 0 8px 10px;
+  }
+  .nav-folder {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--w-folder);
+    padding: 6px 8px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .nav-arrow { font-size: 11px; opacity: 0.72; }
+  .nav-file {
+    font-size: 13.5px;
+    font-weight: 400;
+    color: var(--w-file);
+    padding: 6px 10px 6px 26px;
+    border-radius: 8px;
+  }
+  .nav-file.is-active {
+    color: var(--w-file-active);
+    font-weight: 600;
+    background: color-mix(in srgb, var(--w-file-active) 14%, transparent);
+    box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.14);
+  }
+
+  /* Main Note Editor */
+  .ob-editor {
+    flex: 1;
+    padding: 28px 72px 36px;
+    overflow: hidden;
+    position: relative;
+  }
+  .ob-breadcrumb {
+    font-size: 12.5px;
+    color: var(--w-ui-muted);
+    margin-bottom: 18px;
+    display: flex;
+    gap: 6px;
+  }
+  .ob-breadcrumb .bc-folder { color: color-mix(in srgb, var(--w-folder) 84%, var(--w-file)); }
+  .ob-breadcrumb .bc-note { color: var(--w-title); font-weight: 600; }
+
+  .doc-title {
+    font-size: 32px;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    color: var(--w-title);
+    margin-bottom: 22px;
+  }
+  .doc-h1 {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--w-h1);
+    padding-bottom: 8px;
+    margin: 18px 0 12px;
+    border-bottom: 1px solid color-mix(in srgb, var(--w-h1) 28%, transparent);
+  }
+  .doc-h2 {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--w-h2);
+    margin: 18px 0 10px;
+  }
+  .doc-h3 {
+    font-size: 15.5px;
+    font-weight: 600;
+    color: var(--w-h3);
+    margin: 16px 0 8px;
+  }
+  .doc-hash { opacity: 0.45; font-weight: 400; margin-right: 6px; }
+  .doc-p {
+    font-size: 15px;
+    line-height: 1.82;
+    color: var(--w-body);
+    margin-bottom: 12px;
+  }
+  .doc-bold { color: var(--w-bold); font-weight: 650; }
+  .doc-link {
+    color: var(--w-link);
+    border-bottom: 1px solid color-mix(in srgb, var(--w-link) 42%, transparent);
+    padding-bottom: 1px;
+  }
+  .doc-code {
+    font-family: "JetBrains Mono", "Cascadia Code", "Consolas", monospace;
+    font-size: 13.5px;
+    color: var(--w-code);
+    background: color-mix(in srgb, var(--w-code) 14%, transparent);
+    padding: 2px 7px;
+    border-radius: 5px;
+  }
+  .doc-list {
+    list-style: none;
+    padding-left: 4px;
+    margin-bottom: 12px;
+  }
+  .doc-list li {
+    font-size: 14.5px;
+    line-height: 1.78;
+    color: var(--w-body);
+    padding-left: 16px;
+    position: relative;
+  }
+  .doc-list li::before {
+    content: "•";
+    position: absolute;
+    left: 0;
+    color: var(--w-h1);
+    font-weight: 700;
+  }
+  .doc-quote {
+    margin: 12px 0;
+    padding: 10px 16px;
+    border-left: 3px solid var(--w-h2);
+    background: var(--w-codeblock-bg);
+    border-radius: 0 10px 10px 0;
+    font-size: 14px;
+    color: var(--w-body);
+  }
+  .doc-pre {
+    margin-top: 12px;
+    padding: 13px 16px;
+    border-radius: 10px;
+    background: var(--w-codeblock-bg);
+    font-family: "JetBrains Mono", "Cascadia Code", "Consolas", monospace;
+    font-size: 13px;
+    line-height: 1.65;
+    white-space: pre-wrap;
+    color: var(--w-body);
+    border: 0.5px solid var(--w-divider);
+  }
+  .tok-kw { color: var(--w-h3); }
+  .tok-fn { color: var(--w-h1); }
+  .tok-str { color: var(--w-code); }
+
+  /* Before-State Monochrome Overlay inside Window (Scene 5a Sweep) */
+  #mono-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 6;
+    pointer-events: none;
+    opacity: 0;
+    clip-path: inset(0 0 0 0);
+  }
+  .ob-window.is-mono {
+    --w-folder: #e6eaf2;
+    --w-file: #e6eaf2;
+    --w-file-active: #e6eaf2;
+    --w-title: #e6eaf2;
+    --w-h1: #e6eaf2;
+    --w-h2: #e6eaf2;
+    --w-h3: #e6eaf2;
+    --w-body: #e6eaf2;
+    --w-bold: #e6eaf2;
+    --w-link: #e6eaf2;
+    --w-code: #e6eaf2;
+  }
+  .ob-window.is-mono .doc-code { background: rgba(255, 255, 255, 0.08); }
+  .ob-window.is-mono .nav-folder { font-weight: 400; }
+  .ob-window.is-mono .doc-quote { border-left-color: rgba(255, 255, 255, 0.35); }
+
+  /* Luminous Vertical Optical Sweep Beam */
+  #sweep-beam {
+    position: absolute;
+    top: -10%;
+    bottom: -10%;
+    width: 4px;
+    z-index: 20;
+    opacity: 0;
+    pointer-events: none;
+    background: linear-gradient(180deg, transparent, #a8dcff 25%, #ffffff 50%, #a8dcff 75%, transparent);
+    box-shadow:
+      0 0 24px 6px rgba(124, 196, 255, 0.72),
+      0 0 60px 18px rgba(60, 157, 255, 0.35);
+  }
+  #sweep-labels {
+    position: absolute;
+    bottom: 26px;
+    left: 0;
+    right: 0;
+    z-index: 22;
+    display: flex;
+    justify-content: space-between;
+    padding: 0 36px;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .sweep-pill {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    padding: 6px 14px;
+    border-radius: 999px;
+    backdrop-filter: blur(16px);
+    border: 0.5px solid rgba(255, 255, 255, 0.22);
+    background: rgba(8, 16, 38, 0.72);
+    color: #dbeafe;
+  }
+  .sweep-pill.is-after {
+    border-color: rgba(124, 196, 255, 0.55);
+    color: #93d5ff;
+    box-shadow: 0 0 24px rgba(59, 130, 246, 0.32);
+  }
+
+  /* Scene 5b Floating Typography Swatch Bar (Bottom of Viewport!) */
+  #typo-dock {
+    position: absolute;
+    bottom: 42px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 34;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 16px;
+    border-radius: 999px;
+    background: rgba(8, 14, 30, 0.76);
+    backdrop-filter: blur(22px) saturate(1.25);
+    border: 0.8px solid rgba(155, 205, 255, 0.24);
+    box-shadow: 0 14px 44px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .td-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-size: 14px;
+    color: rgba(208, 222, 244, 0.68);
+    border: 1px solid transparent;
+    transition: all 180ms ease;
+  }
+  .td-item.is-active {
+    color: #ffffff;
+    font-weight: 600;
+    background: rgba(124, 196, 255, 0.16);
+    border-color: rgba(145, 208, 255, 0.55);
+    box-shadow: 0 0 22px rgba(72, 162, 255, 0.28);
+  }
+  .td-dots { display: flex; gap: 3px; }
+  .td-dot { width: 8px; height: 8px; border-radius: 50%; }
+
+  /* Scene 6 Theme + Paired Font Subtitle Pill */
+  #theme-sub-pill {
+    position: absolute;
+    top: 94px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 32;
+    font-size: 14px;
+    letter-spacing: 0.06em;
+    padding: 5px 16px;
+    border-radius: 999px;
+    background: rgba(8, 15, 32, 0.62);
+    border: 0.6px solid rgba(165, 210, 255, 0.26);
+    color: rgba(215, 232, 255, 0.90);
+    backdrop-filter: blur(14px);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* Built-in PrismGlass Settings Modal Mockup (Scene 7b) */
+  #settings-modal-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 15;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(3, 6, 16, 0.36);
+    backdrop-filter: blur(8px);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .pg-modal {
+    width: 820px;
+    border-radius: 18px;
+    padding: 26px 30px;
+    background:
+      radial-gradient(ellipse 75% 50% at 18% 0%, rgba(56, 130, 246, 0.24) 0%, transparent 72%),
+      linear-gradient(180deg, rgba(24, 31, 48, 0.88) 0%, rgba(14, 19, 32, 0.92) 100%);
+    backdrop-filter: blur(32px) saturate(1.25);
+    border: 0.8px solid rgba(150, 205, 255, 0.22);
+    box-shadow:
+      0 28px 80px rgba(0, 0, 0, 0.62),
+      0 0 42px rgba(45, 118, 230, 0.18),
+      inset 0 1px 0 rgba(255, 255, 255, 0.26);
+    color: #e8eef8;
+  }
+  .pg-m-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 14px;
+    margin-bottom: 18px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+  }
+  .pg-m-title { font-size: 21px; font-weight: 700; display: flex; align-items: baseline; gap: 10px; }
+  .pg-m-ver { font-size: 13px; color: #8da2be; font-family: "JetBrains Mono", monospace; font-weight: 400; }
+  .pg-m-badge {
+    font-size: 12px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    color: #88ccff;
+    background: rgba(56, 146, 255, 0.16);
+    border: 0.5px solid rgba(124, 196, 255, 0.36);
+  }
+  .pg-m-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 11px 0;
+    border-bottom: 0.5px solid rgba(255, 255, 255, 0.06);
+  }
+  .pg-m-label { font-size: 14.5px; font-weight: 600; color: #eaf1fb; }
+  .pg-m-sub { font-size: 12px; color: #8a9bb5; margin-top: 2px; }
+  .pg-slider-wrap { display: flex; align-items: center; gap: 12px; width: 260px; }
+  .pg-slider-track { position: relative; flex: 1; height: 6px; border-radius: 999px; background: rgba(255, 255, 255, 0.12); }
+  .pg-slider-fill {
+    position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px;
+    background: linear-gradient(90deg, #3b82f6, #8ad0ff);
+    box-shadow: 0 0 12px rgba(100, 185, 255, 0.55);
+  }
+  .pg-slider-thumb {
+    position: absolute; top: 50%; width: 16px; height: 16px; border-radius: 50%;
+    background: #ffffff; transform: translate(-50%, -50%);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45), 0 0 10px rgba(138, 208, 255, 0.65);
+  }
+  .pg-slider-val { width: 42px; text-align: right; font-size: 13px; font-family: "JetBrains Mono", monospace; color: #9dd4ff; }
+  .pg-m-typo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 16px; }
+  .pg-m-card {
+    padding: 12px 14px; border-radius: 12px;
+    background: rgba(255, 255, 255, 0.045); border: 1.5px solid rgba(255, 255, 255, 0.09);
+  }
+  .pg-m-card.is-selected {
+    border-color: #7cc4ff; background: rgba(124, 196, 255, 0.11);
+    box-shadow: 0 0 0 2px rgba(124, 196, 255, 0.22);
+  }
+  .pg-m-card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .pg-m-card-name { font-size: 14px; font-weight: 600; }
+  .pg-dots { display: flex; gap: 4px; }
+  .pg-dot { width: 9px; height: 9px; border-radius: 50%; border: 0.5px solid rgba(255, 255, 255, 0.3); }
+  .pg-m-card-desc { font-size: 11.5px; color: #8ea1bd; line-height: 1.4; }
+  .pg-m-preview {
+    margin-top: 16px; padding: 14px 18px; border-radius: 12px;
+    background: rgba(7, 15, 42, 0.72); border: 0.5px solid rgba(255, 255, 255, 0.10);
+    display: grid; grid-template-columns: 180px 1fr; gap: 16px; font-size: 13px; line-height: 1.65;
+  }
+  .pg-mp-side { border-right: 0.5px solid rgba(255, 255, 255, 0.1); padding-right: 12px; }
+
+  /* 6-Theme Layered 3D Cascade Stage (Scene 2a -> 2b!) */
+  #cascade-stage {
+    position: absolute;
+    inset: 0;
+    z-index: 9;
+    perspective: 2400px;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .cascade-card {
+    position: absolute;
+    width: 840px;
+    height: 510px;
+    left: 540px;
+    top: 300px;
+    border-radius: 16px;
+    overflow: hidden;
+    transform-style: preserve-3d;
+    will-change: transform, opacity;
+  }
+  .cascade-tag {
+    position: absolute;
+    right: 18px;
+    bottom: 14px;
+    z-index: 12;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: rgba(6, 12, 26, 0.68);
+    border: 0.6px solid rgba(255, 255, 255, 0.24);
+    color: #eef5ff;
+  }
+  .cascade-card.is-light-card .cascade-tag {
+    background: rgba(255, 255, 255, 0.82);
+    border-color: rgba(20, 40, 80, 0.16);
+    color: #162844;
+  }
+
+  /* Cinematic Centered Bilingual Statement Cards & Hero Lockups */
+  #title-card {
+    position: absolute;
+    inset: 0;
+    z-index: 30;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .tc-zh {
+    font-size: 68px;
+    font-weight: 300;
+    letter-spacing: 0.04em;
+    color: #f4f8ff;
+    text-shadow: 0 8px 40px rgba(70, 155, 255, 0.28);
+  }
+  .tc-en {
+    margin-top: 16px;
+    font-family: Georgia, "Times New Roman", "Palatino Linotype", serif;
+    font-style: italic;
+    font-size: 32px;
+    font-weight: 400;
+    letter-spacing: 0.03em;
+    color: rgba(186, 214, 250, 0.78);
+  }
+
+  /* Top Floating Bilingual Caption */
+  #top-caption {
+    position: absolute;
+    top: 40px;
+    left: 0;
+    right: 0;
+    z-index: 32;
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 18px;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .cap-zh {
+    font-size: 31px;
+    font-weight: 400;
+    letter-spacing: 0.06em;
+    color: #f3f7ff;
+    text-shadow: 0 4px 24px rgba(0, 0, 0, 0.55);
+  }
+  .cap-en {
+    font-family: Georgia, "Times New Roman", serif;
+    font-style: italic;
+    font-size: 25px;
+    color: rgba(176, 210, 252, 0.84);
+    text-shadow: 0 4px 20px rgba(0, 0, 0, 0.55);
+  }
+
+  /* Hero Brand Reveal & End Card */
+  #brand-reveal {
+    position: absolute;
+    inset: 0;
+    z-index: 35;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .brand-emblem {
+    width: 118px;
+    height: 118px;
+    margin-bottom: 26px;
+    filter: drop-shadow(0 0 36px rgba(96, 178, 255, 0.55));
+  }
+  .brand-name {
+    font-size: 92px;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    background: linear-gradient(180deg, #ffffff 15%, #c5e1ff 72%, #86beff 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    line-height: 1.08;
+  }
+  .brand-sub-zh {
+    margin-top: 16px;
+    font-size: 28px;
+    font-weight: 300;
+    letter-spacing: 0.34em;
+    color: rgba(226, 238, 255, 0.88);
+    padding-left: 0.34em;
+  }
+  .brand-sub-en {
+    margin-top: 12px;
+    font-family: Georgia, "Times New Roman", serif;
+    font-style: italic;
+    font-size: 25px;
+    color: rgba(158, 202, 255, 0.82);
+  }
+  .brand-meta {
+    margin-top: 26px;
+    font-family: "JetBrains Mono", "Consolas", monospace;
+    font-size: 15px;
+    letter-spacing: 0.24em;
+    color: rgba(164, 194, 232, 0.68);
+  }
+  .end-pills {
+    margin-top: 30px;
+    display: flex;
+    gap: 14px;
+    opacity: 0;
+  }
+  .end-pill {
+    font-size: 14px;
+    padding: 8px 18px;
+    border-radius: 999px;
+    background: rgba(124, 196, 255, 0.11);
+    border: 0.8px solid rgba(145, 205, 255, 0.30);
+    color: #dcecff;
+    backdrop-filter: blur(12px);
+  }
+
+  /* Cover Lockup */
+  #cover-lockup {
+    position: absolute;
+    left: 112px;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 40;
+    display: none;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  #cover-lockup .brand-emblem { width: 88px; height: 88px; margin-bottom: 24px; }
+  #cover-lockup .brand-name { font-size: 108px; }
+  #cover-lockup .brand-sub-zh { font-size: 32px; letter-spacing: 0.36em; padding-left: 0; margin-top: 14px; }
+  #cover-lockup .brand-sub-en { font-size: 30px; margin-top: 18px; }
+  #cover-lockup .brand-meta { font-size: 16px; margin-top: 28px; }
+
+  /* Animated macOS Pointer Cursor */
+  #cursor {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 50;
+    opacity: 0;
+    pointer-events: none;
+    filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.55));
+  }
+  #cursor-ring {
+    position: absolute;
+    left: -18px;
+    top: -18px;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 2px solid #9ad6ff;
+    opacity: 0;
+    transform: scale(0.3);
+  }
+
+  #fade-curtain {
+    position: absolute;
+    inset: 0;
+    z-index: 60;
+    background: #03050a;
+    opacity: 0;
+    pointer-events: none;
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="fx-canvas" width="1920" height="1080"></canvas>
+
+  <div id="desktop-layer">
+    <div class="desk-orb desk-orb-1"></div>
+    <div class="desk-orb desk-orb-2"></div>
+    <div class="desk-orb desk-orb-3"></div>
+  </div>
+
+  <!-- 3D Perspective Primary Obsidian Window Stage -->
+  <div id="window-camera">
+    <div id="ob-window-wrap">
+      <div class="ob-window" id="main-window">
+        <div class="ob-aura" id="main-aura"></div>
+        <div class="ob-sheen" id="main-sheen"></div>
+        <div class="ob-prism-stream" id="main-stream"></div>
+        <div class="ob-bevel-ring"></div>
+        <div class="ob-titlebar">
+          <div class="traffic-lights"><span class="tl tl-r"></span><span class="tl tl-y"></span><span class="tl tl-g"></span></div>
+          <div class="ob-tabs">
+            <div class="ob-tab is-active"><span class="tab-dot"></span>视觉架构设计.md</div>
+            <div class="ob-tab">STM32 电机控制.md</div>
+            <div class="ob-tab">CS224R 笔记.md</div>
+          </div>
+        </div>
+        <div class="ob-body">
+          <div class="ob-ribbon">
+            <div class="ribbon-icon">⌕</div>
+            <div class="ribbon-icon">◈</div>
+            <div class="ribbon-icon">◫</div>
+            <div class="ribbon-icon is-prism">✦</div>
+            <div class="ribbon-icon" style="margin-top:auto;">⚙</div>
+          </div>
+          <div class="ob-sidebar">
+            <div class="vault-header">Obsidian Vault</div>
+            <div class="nav-folder"><span class="nav-arrow">▾</span> 嵌入式与机器人</div>
+            <div class="nav-file is-active">视觉架构设计.md</div>
+            <div class="nav-file">ROS2 节点通信笔记.md</div>
+            <div class="nav-file">STM32 外设与中断.md</div>
+            <div class="nav-folder" style="margin-top:6px;"><span class="nav-arrow">▾</span> 论文与深度阅读</div>
+            <div class="nav-file">CS224R 强化学习笔记.md</div>
+            <div class="nav-file">Attention 机制推导.md</div>
+            <div class="nav-folder" style="margin-top:6px;"><span class="nav-arrow">▸</span> 灵感与复盘</div>
+          </div>
+          <div class="ob-editor">
+            <div class="ob-breadcrumb"><span class="bc-folder">嵌入式与机器人</span> / <span class="bc-note">视觉架构设计</span></div>
+            <div class="doc-title">PrismGlass 光学界面设计</div>
+            <div class="doc-h1"><span class="doc-hash">#</span>一、单色系磨砂玻璃架构</div>
+            <p class="doc-p">
+              摒弃刺眼的多色霓虹杂光，采用 <span class="doc-bold">HSL 单色系动态亮度阶梯</span> 与斜向棱镜折光，将底色透视与柔光氛围彻底解耦；通过 <span class="doc-code">backdrop-filter: blur(24px)</span> 呈现出通透克制的 macOS 玻璃层次，详见 <span class="doc-link">[[原生窗口材质引擎]]</span>。
+            </p>
+            <div class="doc-h2"><span class="doc-hash">##</span>二、四层字体可读性体系</div>
+            <ul class="doc-list">
+              <li><span class="doc-bold">目录与侧栏分离</span>：文件夹标题采用独立结构色加粗，与普通笔记列表一眼拉开层次。</li>
+              <li><span class="doc-bold">标题阶梯分色</span>：<span class="doc-code">H1 → H2 → H3 → H4</span> 清晰递进，长文扫读毫不费力。</li>
+            </ul>
+            <div class="doc-h3"><span class="doc-hash">###</span>三、跨平台原生窗口透视</div>
+            <div class="doc-quote">统一封装 Windows 11 Acrylic / Mica 与 macOS Vibrancy，全屏自动保护，卸载零残留。</div>
+            <div class="doc-pre"><span class="tok-kw">const</span> win = <span class="tok-fn">acquireElectronWindow</span>();
+win.<span class="tok-fn">setBackgroundMaterial</span>(<span class="tok-str">"acrylic"</span>);</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Monochrome All-White Before Layer (Scene 5a Sweep) -->
+      <div id="mono-overlay">
+        <div class="ob-window is-mono" id="mono-window">
+          <div class="ob-aura"></div>
+          <div class="ob-sheen"></div>
+          <div class="ob-bevel-ring"></div>
+          <div class="ob-titlebar">
+            <div class="traffic-lights"><span class="tl tl-r"></span><span class="tl tl-y"></span><span class="tl tl-g"></span></div>
+            <div class="ob-tabs">
+              <div class="ob-tab is-active"><span class="tab-dot"></span>视觉架构设计.md</div>
+              <div class="ob-tab">STM32 电机控制.md</div>
+              <div class="ob-tab">CS224R 笔记.md</div>
+            </div>
+          </div>
+          <div class="ob-body">
+            <div class="ob-ribbon">
+              <div class="ribbon-icon">⌕</div>
+              <div class="ribbon-icon">◈</div>
+              <div class="ribbon-icon">◫</div>
+              <div class="ribbon-icon">✦</div>
+              <div class="ribbon-icon" style="margin-top:auto;">⚙</div>
+            </div>
+            <div class="ob-sidebar">
+              <div class="vault-header">Obsidian Vault</div>
+              <div class="nav-folder"><span class="nav-arrow">▾</span> 嵌入式与机器人</div>
+              <div class="nav-file is-active">视觉架构设计.md</div>
+              <div class="nav-file">ROS2 节点通信笔记.md</div>
+              <div class="nav-file">STM32 外设与中断.md</div>
+              <div class="nav-folder" style="margin-top:6px;"><span class="nav-arrow">▾</span> 论文与深度阅读</div>
+              <div class="nav-file">CS224R 强化学习笔记.md</div>
+              <div class="nav-file">Attention 机制推导.md</div>
+              <div class="nav-folder" style="margin-top:6px;"><span class="nav-arrow">▸</span> 灵感与复盘</div>
+            </div>
+            <div class="ob-editor">
+              <div class="ob-breadcrumb"><span class="bc-folder">嵌入式与机器人</span> / <span class="bc-note">视觉架构设计</span></div>
+              <div class="doc-title">PrismGlass 光学界面设计</div>
+              <div class="doc-h1"><span class="doc-hash">#</span>一、单色系磨砂玻璃架构</div>
+              <p class="doc-p">
+                摒弃刺眼的多色霓虹杂光，采用 <span class="doc-bold">HSL 单色系动态亮度阶梯</span> 与斜向棱镜折光，将底色透视与柔光氛围彻底解耦；通过 <span class="doc-code">backdrop-filter: blur(24px)</span> 呈现出通透克制的 macOS 玻璃层次，详见 <span class="doc-link">[[原生窗口材质引擎]]</span>。
+              </p>
+              <div class="doc-h2"><span class="doc-hash">##</span>二、四层字体可读性体系</div>
+              <ul class="doc-list">
+                <li><span class="doc-bold">目录与侧栏分离</span>：文件夹标题采用独立结构色加粗，与普通笔记列表一眼拉开层次。</li>
+                <li><span class="doc-bold">标题阶梯分色</span>：<span class="doc-code">H1 → H2 → H3 → H4</span> 清晰递进，长文扫读毫不费力。</li>
+              </ul>
+              <div class="doc-h3"><span class="doc-hash">###</span>三、跨平台原生窗口透视</div>
+              <div class="doc-quote">统一封装 Windows 11 Acrylic / Mica 与 macOS Vibrancy，全屏自动保护，卸载零残留。</div>
+              <div class="doc-pre">const win = acquireElectronWindow();
+win.setBackgroundMaterial("acrylic");</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="sweep-beam"></div>
+      <div id="sweep-labels">
+        <span class="sweep-pill is-after">AFTER · PrismGlass 四层字体配色</span>
+        <span class="sweep-pill">BEFORE · 默认全白文字</span>
+      </div>
+
+      <!-- Built-in PrismGlass Visual Settings Modal (Scene 7b) -->
+      <div id="settings-modal-layer">
+        <div class="pg-modal">
+          <div class="pg-m-header">
+            <div class="pg-m-title">PrismGlass <span class="pg-m-ver">v0.2.0</span></div>
+            <div class="pg-m-badge">系统窗口材质: acrylic</div>
+          </div>
+
+          <div class="pg-m-row">
+            <div>
+              <div class="pg-m-label">柔光氛围浓度</div>
+              <div class="pg-m-sub">控制背景同色系漫射光晕的明暗层次</div>
+            </div>
+            <div class="pg-slider-wrap">
+              <div class="pg-slider-track">
+                <div class="pg-slider-fill" id="sl-glow-fill" style="width: 65%;"></div>
+                <div class="pg-slider-thumb" id="sl-glow-thumb" style="left: 65%;"></div>
+              </div>
+              <div class="pg-slider-val" id="sl-glow-val">0.65</div>
+            </div>
+          </div>
+
+          <div class="pg-m-row">
+            <div>
+              <div class="pg-m-label">棱镜炫光光泽度</div>
+              <div class="pg-m-sub">控制斜向玻璃折光光带与顶部天光高光</div>
+            </div>
+            <div class="pg-slider-wrap">
+              <div class="pg-slider-track">
+                <div class="pg-slider-fill" id="sl-sheen-fill" style="width: 35%;"></div>
+                <div class="pg-slider-thumb" id="sl-sheen-thumb" style="left: 35%;"></div>
+              </div>
+              <div class="pg-slider-val" id="sl-sheen-val">0.35</div>
+            </div>
+          </div>
+
+          <div class="pg-m-typo-grid">
+            <div class="pg-m-card is-selected" id="card-starlight">
+              <div class="pg-m-card-head">
+                <span class="pg-m-card-name">星海冷玉</span>
+                <div class="pg-dots">
+                  <span class="pg-dot" style="background:#e8c584"></span>
+                  <span class="pg-dot" style="background:#7cc4ff"></span>
+                  <span class="pg-dot" style="background:#6ee0cf"></span>
+                  <span class="pg-dot" style="background:#f5d799"></span>
+                </div>
+              </div>
+              <div class="pg-m-card-desc">香槟金目录 × 冰海蓝/青玉标题</div>
+            </div>
+            <div class="pg-m-card" id="card-tokyo">
+              <div class="pg-m-card-head">
+                <span class="pg-m-card-name">极客夜色</span>
+                <div class="pg-dots">
+                  <span class="pg-dot" style="background:#e0af68"></span>
+                  <span class="pg-dot" style="background:#7aa2f7"></span>
+                  <span class="pg-dot" style="background:#73daca"></span>
+                  <span class="pg-dot" style="background:#ffad75"></span>
+                </div>
+              </div>
+              <div class="pg-m-card-desc">Tokyo Night 灵感 · 技术高区分</div>
+            </div>
+            <div class="pg-m-card" id="card-amber">
+              <div class="pg-m-card-head">
+                <span class="pg-m-card-name">琥珀书卷</span>
+                <div class="pg-dots">
+                  <span class="pg-dot" style="background:#ebb878"></span>
+                  <span class="pg-dot" style="background:#f0b86e"></span>
+                  <span class="pg-dot" style="background:#e29f79"></span>
+                  <span class="pg-dot" style="background:#f8d396"></span>
+                </div>
+              </div>
+              <div class="pg-m-card-desc">暖金琥珀标题 × 低蓝光米白正文</div>
+            </div>
+          </div>
+
+          <div class="pg-m-preview" id="modal-live-preview">
+            <div class="pg-mp-side">
+              <div id="mp-folder" style="font-weight:600; color:#e8c584;">▸ 嵌入式与机器人</div>
+              <div id="mp-file-active" style="font-weight:600; color:#7cc4ff; padding-left:10px;">视觉架构设计.md</div>
+              <div id="mp-file" style="color:#b4c3d8; padding-left:10px;">实验记录.md</div>
+            </div>
+            <div>
+              <div id="mp-h1" style="font-weight:700; font-size:15px; color:#7cc4ff;">H1 一级章节标题</div>
+              <div id="mp-h2" style="font-weight:600; font-size:13.5px; color:#6ee0cf;">H2 二级子标题 · 光学层次</div>
+              <div id="mp-body" style="color:#d5deeb; margin-top:4px;">
+                正文清晰柔和，<span id="mp-bold" style="color:#f5d799; font-weight:650;">加粗重点</span> ·
+                <span id="mp-code" style="color:#8bd5ca; font-family:monospace; background:rgba(139,213,202,0.14); padding:1px 5px; border-radius:4px;">prism_sheen()</span> ·
+                <span id="mp-link" style="color:#6cb6ff;">[[双向链接]]</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6-Theme Layered 3D Cascade Stage (Scene 2a -> 2b) -->
+  <div id="cascade-stage"></div>
+
+  <!-- Foreground Prism Refraction Overlay Canvas (Scene 0 Corner Refraction) -->
+  <canvas id="fg-canvas" width="1920" height="1080"></canvas>
+
+  <!-- Top Bilingual Caption -->
+  <div id="top-caption">
+    <span class="cap-zh" id="cap-zh"></span>
+    <span class="cap-en" id="cap-en"></span>
+  </div>
+  <div id="theme-sub-pill"></div>
+
+  <!-- Scene 5b Floating Typography Swatch Dock -->
+  <div id="typo-dock">
+    <div class="td-item" id="td-starlight">
+      <div class="td-dots"><span class="td-dot" style="background:#e8c584"></span><span class="td-dot" style="background:#7cc4ff"></span><span class="td-dot" style="background:#6ee0cf"></span></div>
+      <span>星海冷玉</span>
+    </div>
+    <div class="td-item" id="td-forest">
+      <div class="td-dots"><span class="td-dot" style="background:#7fd4b8"></span><span class="td-dot" style="background:#6ed8b8"></span><span class="td-dot" style="background:#78c8e8"></span></div>
+      <span>松林青岚</span>
+    </div>
+    <div class="td-item" id="td-morandi">
+      <div class="td-dots"><span class="td-dot" style="background:#cbb3ff"></span><span class="td-dot" style="background:#9ec5f8"></span><span class="td-dot" style="background:#e3aec2"></span></div>
+      <span>莫兰迪暮紫</span>
+    </div>
+    <div class="td-item" id="td-tokyo">
+      <div class="td-dots"><span class="td-dot" style="background:#e0af68"></span><span class="td-dot" style="background:#7aa2f7"></span><span class="td-dot" style="background:#ffad75"></span></div>
+      <span>极客夜色</span>
+    </div>
+  </div>
+
+  <!-- Centered Apple-Style Optical Statement Card -->
+  <div id="title-card">
+    <div class="tc-zh" id="tc-zh"></div>
+    <div class="tc-en" id="tc-en"></div>
+  </div>
+
+  <!-- Hero Brand Reveal / End Card -->
+  <div id="brand-reveal">
+    <svg class="brand-emblem" viewBox="0 0 128 128" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="pgBody" x1="20" y1="16" x2="108" y2="112" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#E6F4FF" stop-opacity="0.96"/>
+          <stop offset="45%" stop-color="#6EB8FF" stop-opacity="0.72"/>
+          <stop offset="100%" stop-color="#1E4DB8" stop-opacity="0.88"/>
+        </linearGradient>
+        <linearGradient id="pgFacet" x1="64" y1="16" x2="110" y2="104" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.75"/>
+          <stop offset="50%" stop-color="#7EE8D8" stop-opacity="0.58"/>
+          <stop offset="100%" stop-color="#F2C882" stop-opacity="0.72"/>
+        </linearGradient>
+        <linearGradient id="pgStroke" x1="16" y1="12" x2="112" y2="116" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.95"/>
+          <stop offset="100%" stop-color="#7CC4FF" stop-opacity="0.45"/>
+        </linearGradient>
+      </defs>
+      <rect x="8" y="8" width="112" height="112" rx="28" fill="rgba(16, 28, 58, 0.72)" stroke="url(#pgStroke)" stroke-width="1.6"/>
+      <polygon points="64,22 104,96 24,96" fill="url(#pgBody)" stroke="rgba(255,255,255,0.65)" stroke-width="1.6" stroke-linejoin="round"/>
+      <polygon points="64,22 104,96 64,76" fill="url(#pgFacet)"/>
+      <line x1="64" y1="22" x2="64" y2="76" stroke="rgba(255,255,255,0.8)" stroke-width="1.2"/>
+      <line x1="24" y1="96" x2="64" y2="76" stroke="rgba(255,255,255,0.45)" stroke-width="1.1"/>
+    </svg>
+    <div class="brand-name">PrismGlass</div>
+    <div class="brand-sub-zh" id="brand-sub-zh">棱镜磨砂 · 为 Obsidian 而生</div>
+    <div class="brand-sub-en" id="brand-sub-en">Unified optical glass &amp; typography hierarchy</div>
+    <div class="brand-meta" id="brand-meta">OPEN SOURCE · MIT · V0.2.0</div>
+    <div class="end-pills" id="end-pills">
+      <span class="end-pill">零外部依赖</span>
+      <span class="end-pill">单色系棱镜磨砂</span>
+      <span class="end-pill">Win / Mac 原生透视</span>
+      <span class="end-pill">4 层字体配色</span>
+    </div>
+  </div>
+
+  <!-- Cover Mode Left Lockup -->
+  <div id="cover-lockup">
+    <svg class="brand-emblem" viewBox="0 0 128 128" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect x="8" y="8" width="112" height="112" rx="28" fill="rgba(16, 28, 58, 0.82)" stroke="rgba(200,232,255,0.65)" stroke-width="1.6"/>
+      <polygon points="64,22 104,96 24,96" fill="url(#pgBody)" stroke="rgba(255,255,255,0.75)" stroke-width="1.6" stroke-linejoin="round"/>
+      <polygon points="64,22 104,96 64,76" fill="url(#pgFacet)"/>
+      <line x1="64" y1="22" x2="64" y2="76" stroke="rgba(255,255,255,0.85)" stroke-width="1.2"/>
+    </svg>
+    <div class="brand-name">PrismGlass</div>
+    <div class="brand-sub-zh">棱镜磨砂</div>
+    <div class="brand-sub-en">Native frosted glass for Obsidian</div>
+    <div class="brand-meta">OPEN SOURCE · MIT · V0.2.0</div>
+  </div>
+
+  <!-- Animated Smooth Cursor -->
+  <div id="cursor">
+    <div id="cursor-ring"></div>
+    <svg width="26" height="32" viewBox="0 0 26 32" fill="none">
+      <path d="M3 2L22 17.5L13.5 18.8L17.4 28.2L13.6 29.8L9.6 20.4L3 25.5V2Z" fill="#FFFFFF" stroke="#0B1328" stroke-width="1.8" stroke-linejoin="round"/>
+    </svg>
+  </div>
+
+  <div id="fade-curtain"></div>
+</div>
+
+<script>
+(() => {
+  const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const smoothstep = (e0, e1, x) => {
+    const t = clamp((x - e0) / (e1 - e0));
+    return t * t * (3 - 2 * t);
+  };
+  const easeOutCubic = (t) => 1 - Math.pow(1 - clamp(t), 3);
+  const easeInOutCubic = (t) => {
+    t = clamp(t);
+    return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  };
+  const segFade = (t, s, e, fi = 0.45, fo = 0.45) => {
+    if (t < s || t > e) return 0;
+    const a = smoothstep(s, s + fi, t);
+    const b = 1 - smoothstep(e - fo, e, t);
+    return Math.min(a, b);
+  };
+
+  // All 6 Signature Glass Themes (exact PrismGlass v0.2.0 palettes + distinct prism tint)
+  const THEMES = {
+    midnight: {
+      isLight: false,
+      base: "#070f2e", glow1: "#245cd4", glow2: "#2d7ee6", glow3: "#183e91", glow4: "#3c9dff",
+      sheen: "#8ad0ff", prismTint: "#6ee0cf",
+      zh: "深海午夜蓝", en: "Midnight Navy",
+    },
+    pureObsidian: {
+      isLight: false,
+      base: "#090a0e", glow1: "#363f54", glow2: "#4b5875", glow3: "#1f2533", glow4: "#66789c",
+      sheen: "#d8e5ff", prismTint: "#a9b8ff",
+      zh: "极简黑曜", en: "Pure Obsidian",
+    },
+    spaceGray: {
+      isLight: false,
+      base: "#12151c", glow1: "#4c6080", glow2: "#647ba1", glow3: "#2e3a50", glow4: "#839bc2",
+      sheen: "#d6e4fa", prismTint: "#8ec5ff",
+      zh: "深空灰银", en: "Space Gray",
+    },
+    slateBlue: {
+      isLight: false,
+      base: "#0e1726", glow1: "#295d96", glow2: "#3e80bd", glow3: "#1c406b", glow4: "#589cd9",
+      sheen: "#a6d8ff", prismTint: "#6ed8b8",
+      zh: "静谧钢蓝", en: "Slate Blue",
+    },
+    frostedSilver: {
+      isLight: true,
+      base: "#edf1f7", glow1: "#9bbbe8", glow2: "#b7cef2", glow3: "#c5d4eb", glow4: "#dae7fb",
+      sheen: "#ffffff", prismTint: "#82b4f2",
+      zh: "冰雾银白", en: "Frosted Silver",
+    },
+    mistBlue: {
+      isLight: true,
+      base: "#e8f1fb", glow1: "#72abf5", glow2: "#9bc6fb", glow3: "#b2d1f7", glow4: "#cce2fc",
+      sheen: "#ffffff", prismTint: "#5ad4c8",
+      zh: "清冷雾蓝", en: "Mist Blue",
+    },
+  };
+
+  // Curated Matching Typography Palettes (Dark & Light)
+  const TYPOS = {
+    starlightDark: {
+      labelZh: "星海冷玉", labelEn: "Starlight Azure",
+      folder: "#e8c584", file: "#b4c3d8", fileActive: "#7cc4ff", title: "#f2f7ff",
+      h1: "#7cc4ff", h2: "#6ee0cf", h3: "#a9b8ff", body: "#d5deeb", bold: "#f5d799", link: "#6cb6ff", code: "#8bd5ca",
+    },
+    appleDark: {
+      labelZh: "苹果极简", labelEn: "macOS Native",
+      folder: "#8ec5ff", file: "#aebbc9", fileActive: "#ffffff", title: "#ffffff",
+      h1: "#6eb4ff", h2: "#96cbff", h3: "#b9dcff", body: "#d3dce8", bold: "#f2f7ff", link: "#5caeff", code: "#87ccff",
+    },
+    forestDark: {
+      labelZh: "松林青岚", labelEn: "Nordic Forest",
+      folder: "#7fd4b8", file: "#b3c4bf", fileActive: "#a3f0d4", title: "#ebf8f4",
+      h1: "#6ed8b8", h2: "#78c8e8", h3: "#a7d49c", body: "#d4dfdc", bold: "#a8edd5", link: "#6cc9d8", code: "#89dcc2",
+    },
+    morandiDark: {
+      labelZh: "莫兰迪暮紫", labelEn: "Morandi Dusk",
+      folder: "#cbb3ff", file: "#b8bbce", fileActive: "#e2d4ff", title: "#f2edff",
+      h1: "#bda8ff", h2: "#9ec5f8", h3: "#e3aec2", body: "#d8d9e5", bold: "#e5d6ff", link: "#a6b6ff", code: "#dbb4c9",
+    },
+    tokyoDark: {
+      labelZh: "极客夜色", labelEn: "Tokyo Scholar",
+      folder: "#e0af68", file: "#a9b6d6", fileActive: "#7dcfff", title: "#e4ebff",
+      h1: "#7aa2f7", h2: "#73daca", h3: "#bb9af7", body: "#d2daf0", bold: "#ffad75", link: "#7dcfff", code: "#9ece6a",
+    },
+    amberDark: {
+      labelZh: "琥珀书卷", labelEn: "Amber Scholar",
+      folder: "#ebb878", file: "#c0b9ae", fileActive: "#fae0b4", title: "#fbf0dc",
+      h1: "#f0b86e", h2: "#e29f79", h3: "#cdb98c", body: "#ddd8ce", bold: "#f8d396", link: "#e8b26b", code: "#d9b785",
+    },
+    appleLight: {
+      labelZh: "苹果极简 · 浅色", labelEn: "macOS Native Light",
+      folder: "#1b5ca8", file: "#525f72", fileActive: "#0c4a94", title: "#111a28",
+      h1: "#1659a8", h2: "#2c6db8", h3: "#457ec2", body: "#222b38", bold: "#101826", link: "#1a66c2", code: "#2262a8",
+    },
+    starlightLight: {
+      labelZh: "星海冷玉 · 浅色", labelEn: "Starlight Light",
+      folder: "#9a6318", file: "#4b586e", fileActive: "#1d5bbf", title: "#142033",
+      h1: "#1d5bbf", h2: "#147a73", h3: "#4b59b5", body: "#252e3d", bold: "#8a5210", link: "#2264c9", code: "#16756f",
+    },
+  };
+
+  // DOM refs
+  const canvas = document.getElementById("fx-canvas");
+  const ctx = canvas.getContext("2d");
+  const fgCanvas = document.getElementById("fg-canvas");
+  const fgCtx = fgCanvas.getContext("2d");
+  const desktopLayer = document.getElementById("desktop-layer");
+  const winCam = document.getElementById("window-camera");
+  const winWrap = document.getElementById("ob-window-wrap");
+  const mainWin = document.getElementById("main-window");
+  const mainAura = document.getElementById("main-aura");
+  const monoOverlay = document.getElementById("mono-overlay");
+  const sweepBeam = document.getElementById("sweep-beam");
+  const sweepLabels = document.getElementById("sweep-labels");
+  const modalLayer = document.getElementById("settings-modal-layer");
+  const cascadeStage = document.getElementById("cascade-stage");
+  const topCaption = document.getElementById("top-caption");
+  const capZh = document.getElementById("cap-zh");
+  const capEn = document.getElementById("cap-en");
+  const themeSubPill = document.getElementById("theme-sub-pill");
+  const typoDock = document.getElementById("typo-dock");
+  const titleCard = document.getElementById("title-card");
+  const tcZh = document.getElementById("tc-zh");
+  const tcEn = document.getElementById("tc-en");
+  const brandReveal = document.getElementById("brand-reveal");
+  const brandSubZh = document.getElementById("brand-sub-zh");
+  const brandSubEn = document.getElementById("brand-sub-en");
+  const brandMeta = document.getElementById("brand-meta");
+  const endPills = document.getElementById("end-pills");
+  const coverLockup = document.getElementById("cover-lockup");
+  const cursor = document.getElementById("cursor");
+  const cursorRing = document.getElementById("cursor-ring");
+  const fadeCurtain = document.getElementById("fade-curtain");
+
+  function applyWindowPalette(el, theme, typo, opts = {}) {
+    el.classList.toggle("is-light", !!theme.isLight);
+    el.style.setProperty("--w-base", theme.base);
+    el.style.setProperty("--w-glow1", theme.glow1);
+    el.style.setProperty("--w-glow2", theme.glow2);
+    el.style.setProperty("--w-glow3", theme.glow3);
+    el.style.setProperty("--w-glow4", theme.glow4);
+    el.style.setProperty("--w-sheen", theme.sheen);
+    el.style.setProperty("--w-prism-tint", theme.prismTint || theme.sheen);
+    el.style.setProperty("--w-glow-strength", String(opts.glowStrength ?? 0.86));
+    el.style.setProperty("--w-sheen-strength", String(opts.sheenStrength ?? 0.84));
+    el.style.setProperty("--w-base-opacity", String(opts.baseOpacity ?? 0.86));
+    el.style.setProperty("--w-stream-pos", opts.streamPos ?? "0%");
+    el.style.setProperty("--w-bevel-glow", String(opts.bevelGlow ?? 0.52));
+
+    el.style.setProperty("--w-folder", typo.folder);
+    el.style.setProperty("--w-file", typo.file);
+    el.style.setProperty("--w-file-active", typo.fileActive);
+    el.style.setProperty("--w-title", typo.title);
+    el.style.setProperty("--w-h1", typo.h1);
+    el.style.setProperty("--w-h2", typo.h2);
+    el.style.setProperty("--w-h3", typo.h3);
+    el.style.setProperty("--w-body", typo.body);
+    el.style.setProperty("--w-bold", typo.bold);
+    el.style.setProperty("--w-link", typo.link);
+    el.style.setProperty("--w-code", typo.code);
+  }
+
+  // Build 6 Layered Cascade Theme Windows once for Scene 2a (Midnight Navy front-center + 5 layered!)
+  const cascadeDefs = [
+    { theme: THEMES.pureObsidian, typo: TYPOS.starlightDark },   // 0 far-left back
+    { theme: THEMES.spaceGray, typo: TYPOS.appleDark },          // 1 mid-left
+    { theme: THEMES.slateBlue, typo: TYPOS.forestDark },         // 2 inner-left
+    { theme: THEMES.midnight, typo: TYPOS.starlightDark },       // 3 hero spotlight (zooms up in 2b!)
+    { theme: THEMES.frostedSilver, typo: TYPOS.appleLight },     // 4 inner-right
+    { theme: THEMES.mistBlue, typo: TYPOS.starlightLight },      // 5 far-right back
+  ];
+
+  const cascadeEls = cascadeDefs.map((d, idx) => {
+    const holder = document.createElement("div");
+    holder.className = `cascade-card ${d.theme.isLight ? "is-light-card" : ""}`;
+    const clone = mainWin.cloneNode(true);
+    clone.removeAttribute("id");
+    clone.querySelectorAll("[id]").forEach((n) => n.removeAttribute("id"));
+    clone.style.width = "1400px";
+    clone.style.height = "850px";
+    clone.style.transformOrigin = "top left";
+    clone.style.transform = "scale(0.60)";
+    clone.style.backdropFilter = "none";
+    clone.style.webkitBackdropFilter = "none";
+    clone.style.backgroundColor = d.theme.base;
+    applyWindowPalette(clone, d.theme, d.typo, {
+      glowStrength: 0.92,
+      sheenStrength: 0.92,
+      baseOpacity: 1.0,
+      bevelGlow: 0.72,
+    });
+    holder.appendChild(clone);
+    const tag = document.createElement("div");
+    tag.className = "cascade-tag";
+    if (idx < 3) {
+      tag.style.left = "16px";
+      tag.style.right = "auto";
+    }
+    tag.textContent = idx === 3 ? `${d.theme.zh} · ${d.theme.en}` : d.theme.zh;
+    holder.appendChild(tag);
+    cascadeStage.appendChild(holder);
+    return { holder, winEl: clone, tag };
+  });
+
+  // Deterministic floating dust particles
+  const particles = Array.from({ length: 52 }, (_, i) => {
+    const seed = (i + 1) * 9301 + 49297;
+    const r1 = (Math.sin(seed) * 10000) % 1;
+    const r2 = (Math.sin(seed * 1.7) * 10000) % 1;
+    const r3 = (Math.sin(seed * 2.3) * 10000) % 1;
+    return {
+      x: Math.abs(r1) * 1920,
+      y: Math.abs(r2) * 1080,
+      r: 1.0 + Math.abs(r3) * 2.2,
+      vx: (r1 - 0.5) * 14,
+      vy: -6 - Math.abs(r2) * 10,
+      phase: Math.abs(r3) * Math.PI * 2,
+    };
+  });
+
+  function drawBackgroundCanvas(t, mode) {
+    ctx.clearRect(0, 0, 1920, 1080);
+
+    // Subtle studio horizon glow
+    const horizonAlpha = mode === "light" ? 0.22 : 0.36;
+    const hg = ctx.createRadialGradient(960, 1080, 40, 960, 1040, 1020);
+    hg.addColorStop(0, `rgba(56, 134, 255, ${horizonAlpha})`);
+    hg.addColorStop(0.5, `rgba(34, 92, 200, ${horizonAlpha * 0.42})`);
+    hg.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = hg;
+    ctx.fillRect(0, 0, 1920, 1080);
+
+    // Floating luminous dust
+    ctx.save();
+    for (const p of particles) {
+      const px = ((p.x + p.vx * t) % 1920 + 1920) % 1920;
+      const py = ((p.y + p.vy * t) % 1080 + 1080) % 1080;
+      const a = (0.14 + 0.16 * Math.sin(t * 1.6 + p.phase)) * (mode === "light" ? 0.45 : 1);
+      ctx.fillStyle = `rgba(176, 218, 255, ${a.toFixed(3)})`;
+      ctx.beginPath();
+      ctx.arc(px, py, p.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+
+    if (mode === "cover") {
+      ctx.save();
+      ctx.globalCompositeOperation = "screen";
+      const ex = 156, ey = 356;
+      const inG = ctx.createLinearGradient(0, ey + 26, ex - 38, ey);
+      inG.addColorStop(0, "rgba(255,255,255,0)");
+      inG.addColorStop(1, "rgba(230,244,255,0.88)");
+      ctx.strokeStyle = inG;
+      ctx.lineWidth = 2.6;
+      ctx.shadowColor = "rgba(150, 210, 255, 0.9)";
+      ctx.shadowBlur = 18;
+      ctx.beginPath();
+      ctx.moveTo(0, ey + 26);
+      ctx.lineTo(ex - 38, ey);
+      ctx.stroke();
+
+      const coverRays = [
+        { dy: -115, c: "rgba(124, 196, 255, 0.36)", w: 26 },
+        { dy: -22, c: "rgba(110, 224, 207, 0.30)", w: 30 },
+        { dy: 72, c: "rgba(169, 184, 255, 0.25)", w: 24 },
+        { dy: 160, c: "rgba(232, 197, 132, 0.20)", w: 18 },
+      ];
+      for (const r of coverRays) {
+        const rg = ctx.createLinearGradient(ex + 42, ey, 1180, ey + r.dy);
+        rg.addColorStop(0, r.c);
+        rg.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.strokeStyle = rg;
+        ctx.lineWidth = r.w;
+        ctx.beginPath();
+        ctx.moveTo(ex + 42, ey);
+        ctx.lineTo(1180, ey + r.dy);
+        ctx.stroke();
+      }
+      ctx.restore();
+      return;
+    }
+
+    // Statement Card Diagonal Beam (Scenes 1, 4, 7a)
+    const cardVis = Math.max(
+      segFade(t, 4.3, 7.7, 0.45, 0.45),
+      segFade(t, 18.5, 20.7, 0.35, 0.35),
+      segFade(t, 38.1, 40.1, 0.35, 0.35)
+    );
+    if (cardVis > 0) {
+      ctx.save();
+      ctx.globalAlpha = cardVis;
+      ctx.globalCompositeOperation = "screen";
+      const sweep = Math.sin(t * 0.75) * 95;
+      const g = ctx.createLinearGradient(200 + sweep, 180, 1720 + sweep, 920);
+      g.addColorStop(0, "rgba(124, 196, 255, 0)");
+      g.addColorStop(0.38, "rgba(124, 196, 255, 0.24)");
+      g.addColorStop(0.50, "rgba(255, 255, 255, 0.38)");
+      g.addColorStop(0.62, "rgba(110, 224, 207, 0.20)");
+      g.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.strokeStyle = g;
+      ctx.lineWidth = 4;
+      ctx.shadowColor = "rgba(124, 196, 255, 0.8)";
+      ctx.shadowBlur = 34;
+      ctx.beginPath();
+      ctx.moveTo(120 + sweep, 380);
+      ctx.lineTo(1800 + sweep, 700);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Hero Prism Refracting Rays (Scene 3: 14.4-18.6s & Scene 9: 48.2-52.0s)
+    const heroVis = Math.max(
+      segFade(t, 14.3, 18.7, 0.5, 0.5),
+      segFade(t, 48.1, 52.0, 0.55, 0.55)
+    );
+    if (heroVis > 0) {
+      ctx.save();
+      ctx.globalAlpha = heroVis;
+      ctx.globalCompositeOperation = "screen";
+      const cy = 355;
+      const inG = ctx.createLinearGradient(120, cy + 52, 910, cy);
+      inG.addColorStop(0, "rgba(255,255,255,0)");
+      inG.addColorStop(0.7, "rgba(215,236,255,0.58)");
+      inG.addColorStop(1, "rgba(255,255,255,0.95)");
+      ctx.strokeStyle = inG;
+      ctx.lineWidth = 3;
+      ctx.shadowColor = "rgba(160, 215, 255, 0.92)";
+      ctx.shadowBlur = 24;
+      ctx.beginPath();
+      ctx.moveTo(120, cy + 52);
+      ctx.lineTo(912, cy);
+      ctx.stroke();
+
+      const fanRays = [
+        { dy: -115, c: "rgba(124, 196, 255, 0.44)", w: 28 },
+        { dy: -32, c: "rgba(110, 224, 207, 0.38)", w: 32 },
+        { dy: 48, c: "rgba(169, 184, 255, 0.34)", w: 26 },
+        { dy: 122, c: "rgba(232, 197, 132, 0.30)", w: 20 },
+      ];
+      for (const r of fanRays) {
+        const rg = ctx.createLinearGradient(1010, cy, 1820, cy + r.dy);
+        rg.addColorStop(0, r.c);
+        rg.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.strokeStyle = rg;
+        ctx.lineWidth = r.w;
+        ctx.beginPath();
+        ctx.moveTo(1008, cy);
+        ctx.lineTo(1820, cy + r.dy);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+  }
+
+  // Foreground Optical Canvas: Scene 0 Beam Striking Midnight Navy Obsidian Corner & Refracting Bevel!
+  function drawForegroundOptics(t) {
+    fgCtx.clearRect(0, 0, 1920, 1080);
+    if (t < 0 || t > 4.6) return;
+
+    const vis = segFade(t, 0, 4.45, 0.35, 0.65);
+    if (vis <= 0) return;
+
+    // Corner impact coordinate aligned with the tilted Midnight Navy window's upper-left prism bevel
+    const hitX = 435;
+    const hitY = 260;
+    const beamP = easeOutCubic(clamp(t / 1.45));
+    const refractP = easeOutCubic(clamp((t - 0.55) / 1.85));
+
+    fgCtx.save();
+    fgCtx.globalAlpha = vis;
+    fgCtx.globalCompositeOperation = "screen";
+
+    // 1. Incoming pure white light ray from top-left striking window corner
+    const sx = -20, sy = 105;
+    const ex = lerp(sx, hitX, beamP);
+    const ey = lerp(sy, hitY, beamP);
+    const inGrad = fgCtx.createLinearGradient(sx, sy, ex, ey);
+    inGrad.addColorStop(0, "rgba(200, 230, 255, 0.15)");
+    inGrad.addColorStop(0.8, "rgba(235, 248, 255, 0.85)");
+    inGrad.addColorStop(1, "rgba(255, 255, 255, 1.0)");
+    fgCtx.strokeStyle = inGrad;
+    fgCtx.shadowColor = "rgba(138, 208, 255, 0.95)";
+    fgCtx.shadowBlur = 26;
+    fgCtx.lineWidth = 3.2;
+    fgCtx.beginPath();
+    fgCtx.moveTo(sx, sy);
+    fgCtx.lineTo(ex, ey);
+    fgCtx.stroke();
+
+    if (refractP > 0) {
+      // 2. Crisp Starburst & Diamond Prism Flare right at the glass corner bevel
+      const flareAlpha = Math.min(1, refractP * 1.4);
+      const flareG = fgCtx.createRadialGradient(hitX, hitY, 2, hitX, hitY, 150);
+      flareG.addColorStop(0, `rgba(255, 255, 255, ${0.95 * flareAlpha})`);
+      flareG.addColorStop(0.22, `rgba(148, 218, 255, ${0.62 * flareAlpha})`);
+      flareG.addColorStop(0.55, `rgba(56, 138, 255, ${0.24 * flareAlpha})`);
+      flareG.addColorStop(1, "rgba(0, 0, 0, 0)");
+      fgCtx.fillStyle = flareG;
+      fgCtx.beginPath();
+      fgCtx.arc(hitX, hitY, 150, 0, Math.PI * 2);
+      fgCtx.fill();
+
+      // 3. Bevel Edge Light Trace — light travels along BOTH the top edge and left edge of the tilted glass!
+      const topEndX = lerp(hitX, 1480, refractP);
+      const topEndY = lerp(hitY, 178, refractP);
+      const topEdgeGrad = fgCtx.createLinearGradient(hitX, hitY, topEndX, topEndY);
+      topEdgeGrad.addColorStop(0, "rgba(255, 255, 255, 0.95)");
+      topEdgeGrad.addColorStop(0.35, "rgba(138, 214, 255, 0.78)");
+      topEdgeGrad.addColorStop(0.75, "rgba(110, 224, 207, 0.42)");
+      topEdgeGrad.addColorStop(1, "rgba(110, 224, 207, 0)");
+      fgCtx.strokeStyle = topEdgeGrad;
+      fgCtx.lineWidth = 3.5;
+      fgCtx.shadowBlur = 18;
+      fgCtx.beginPath();
+      fgCtx.moveTo(hitX, hitY);
+      fgCtx.lineTo(topEndX, topEndY);
+      fgCtx.stroke();
+
+      const leftEndX = lerp(hitX, 405, refractP);
+      const leftEndY = lerp(hitY, 855, refractP);
+      const leftEdgeGrad = fgCtx.createLinearGradient(hitX, hitY, leftEndX, leftEndY);
+      leftEdgeGrad.addColorStop(0, "rgba(255, 255, 255, 0.92)");
+      leftEdgeGrad.addColorStop(0.4, "rgba(124, 196, 255, 0.65)");
+      leftEdgeGrad.addColorStop(0.8, "rgba(232, 197, 132, 0.30)");
+      leftEdgeGrad.addColorStop(1, "rgba(232, 197, 132, 0)");
+      fgCtx.strokeStyle = leftEdgeGrad;
+      fgCtx.lineWidth = 3.0;
+      fgCtx.beginPath();
+      fgCtx.moveTo(hitX, hitY);
+      fgCtx.lineTo(leftEndX, leftEndY);
+      fgCtx.stroke();
+
+      // 4. Refracted Prismatic Rays Fanning Across & Beyond the Midnight Navy Window
+      const rays = [
+        { tx: 1920, ty: 120, c: "rgba(138, 212, 255, 0.34)", w: 46 },
+        { tx: 1920, ty: 380, c: "rgba(110, 224, 207, 0.30)", w: 56 },
+        { tx: 1920, ty: 650, c: "rgba(148, 178, 255, 0.24)", w: 48 },
+        { tx: 1860, ty: 930, c: "rgba(232, 197, 132, 0.20)", w: 34 },
+      ];
+      for (const r of rays) {
+        const rx = lerp(hitX, r.tx, refractP);
+        const ry = lerp(hitY, r.ty, refractP);
+        const rg = fgCtx.createLinearGradient(hitX, hitY, rx, ry);
+        rg.addColorStop(0, r.c);
+        rg.addColorStop(0.65, r.c.replace(/[\d.]+\)$/, "0.08)"));
+        rg.addColorStop(1, "rgba(0,0,0,0)");
+        fgCtx.strokeStyle = rg;
+        fgCtx.lineWidth = r.w;
+        fgCtx.lineCap = "round";
+        fgCtx.beginPath();
+        fgCtx.moveTo(hitX, hitY);
+        fgCtx.lineTo(rx, ry);
+        fgCtx.stroke();
+      }
+
+      // 5. Concentric optical ripples radiating over the glass corner
+      for (let i = 0; i < 3; i++) {
+        const rp = clamp((t - 0.6 - i * 0.45) / 2.2);
+        if (rp > 0 && rp < 1) {
+          const rad = 24 + rp * 340;
+          fgCtx.strokeStyle = `rgba(160, 222, 255, ${(1 - rp) * 0.45})`;
+          fgCtx.lineWidth = 2.0 * (1 - rp) + 0.5;
+          fgCtx.beginPath();
+          fgCtx.ellipse(hitX + 18, hitY + 14, rad, rad * 0.62, -0.14, 0, Math.PI * 2);
+          fgCtx.stroke();
+        }
+      }
+    }
+
+    fgCtx.restore();
+  }
+
+  function updateModalTypography(typoKey) {
+    const map = {
+      starlight: TYPOS.starlightDark,
+      tokyo: TYPOS.tokyoDark,
+      amber: TYPOS.amberDark,
+    };
+    const c = map[typoKey] || TYPOS.starlightDark;
+    ["starlight", "tokyo", "amber"].forEach((k) => {
+      document.getElementById(`card-${k}`).classList.toggle("is-selected", k === typoKey);
+    });
+    document.getElementById("mp-folder").style.color = c.folder;
+    document.getElementById("mp-file-active").style.color = c.fileActive;
+    document.getElementById("mp-file").style.color = c.file;
+    document.getElementById("mp-h1").style.color = c.h1;
+    document.getElementById("mp-h2").style.color = c.h2;
+    document.getElementById("mp-body").style.color = c.body;
+    document.getElementById("mp-bold").style.color = c.bold;
+    document.getElementById("mp-code").style.color = c.code;
+    document.getElementById("mp-link").style.color = c.link;
+  }
+
+  // Master Deterministic Frame Renderer (t in seconds, 0..52.0)
+  window.__renderFrame = function (t) {
+    coverLockup.style.display = "none";
+    desktopLayer.style.opacity = "0";
+    winCam.style.opacity = "0";
+    winWrap.style.filter = "none";
+    monoOverlay.style.opacity = "0";
+    sweepBeam.style.opacity = "0";
+    sweepLabels.style.opacity = "0";
+    modalLayer.style.opacity = "0";
+    cascadeStage.style.opacity = "0";
+    topCaption.style.opacity = "0";
+    themeSubPill.style.opacity = "0";
+    typoDock.style.opacity = "0";
+    titleCard.style.opacity = "0";
+    brandReveal.style.opacity = "0";
+    endPills.style.opacity = "0";
+    cursor.style.opacity = "0";
+    cursorRing.style.opacity = "0";
+    fadeCurtain.style.opacity = "0";
+
+    // Ambient aura gentle drift
+    const driftX = Math.sin(t * 0.44) * 20;
+    const driftY = Math.cos(t * 0.36) * 14;
+    mainAura.style.transform = `translate3d(${driftX.toFixed(1)}px, ${driftY.toFixed(1)}px, 0) scale(1.04)`;
+
+    let canvasMode = "dark";
+
+    // =========================================================================
+    // Scene 0 (0.0 - 4.4s): Midnight Navy Obsidian Window + Corner Bevel Prism Refraction!
+    // =========================================================================
+    if (t >= 0 && t <= 4.55) {
+      const p = clamp(t / 4.4);
+      const a = segFade(t, 0.0, 4.4, 0.35, 0.55);
+      const streamShift = lerp(-36, 38, easeInOutCubic(p));
+      applyWindowPalette(mainWin, THEMES.midnight, TYPOS.starlightDark, {
+        glowStrength: lerp(0.55, 0.96, easeOutCubic(clamp((t - 0.5) / 1.8))),
+        sheenStrength: lerp(0.35, 0.98, easeOutCubic(clamp((t - 0.5) / 1.8))),
+        baseOpacity: 0.86,
+        streamPos: `${streamShift.toFixed(1)}%`,
+        bevelGlow: lerp(0.25, 1.0, easeOutCubic(clamp((t - 0.55) / 1.2))),
+      });
+      desktopLayer.style.opacity = String(a * 0.36);
+      winCam.style.opacity = String(a);
+      const rotY = lerp(-20, -11, easeOutCubic(p));
+      const rotX = lerp(13, 6.5, easeOutCubic(p));
+      const rotZ = lerp(-3.5, -1.2, easeOutCubic(p));
+      const sc = lerp(0.76, 0.86, easeOutCubic(p));
+      const tx = lerp(32, 0, easeOutCubic(p));
+      const ty = lerp(24, 10, easeOutCubic(p));
+      winWrap.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0px) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) rotateZ(${rotZ.toFixed(2)}deg) scale(${sc.toFixed(4)})`;
+
+      if (t < 0.3) {
+        fadeCurtain.style.opacity = String(1 - smoothstep(0, 0.3, t));
+      }
+    }
+
+    // =========================================================================
+    // Scene 1 (4.4 - 7.6s): Statement Card 1
+    // =========================================================================
+    if (t >= 4.3 && t <= 7.7) {
+      const a = segFade(t, 4.4, 7.6, 0.45, 0.45);
+      titleCard.style.opacity = String(a);
+      tcZh.textContent = "光，重塑你的笔记空间。";
+      tcEn.textContent = "Light, distilled into glass.";
+      titleCard.style.transform = `scale(${lerp(0.96, 1.02, clamp((t - 4.4) / 3.2)).toFixed(4)})`;
+    }
+
+    // =========================================================================
+    // Scene 2 (7.6 - 14.4s): 6-Theme Layered 3D Cascade -> Solo Zoom Midnight Navy!
+    // =========================================================================
+    if (t >= 7.5 && t <= 14.5) {
+      // Phase 2a (7.6 - 10.9s): 6 themes cascade out cleanly in 3D layers
+      // Phase 2b (10.9 - 14.4s): Surrounding 5 cards gracefully recede & fade while Midnight Navy zooms up!
+      const enterP = easeOutCubic(clamp((t - 7.6) / 1.25));
+      const zoomP = easeInOutCubic(clamp((t - 10.8) / 1.35));
+      const overallA = segFade(t, 7.6, 14.4, 0.45, 0.5);
+
+      // Cascade layer visibility fades cleanly as primary full-res Midnight Navy window takes over in 2b
+      const cascadeA = overallA * (1 - smoothstep(11.35, 12.15, t));
+      if (cascadeA > 0.005) {
+        cascadeStage.style.opacity = String(cascadeA);
+        // 6-card stepped horizontal + depth layout (index 3 = Midnight Navy hero at front-center!)
+        const xTargets = [-530, -345, -165, -20, 245, 455];
+        const yTargets = [48, 22, -4, -18, 12, 42];
+        const zTargets = [-260, -170, -85, 65, -80, -180];
+        const ryTargets = [20, 14, 8, -2, -11, -18];
+        const zIndices = [4, 6, 8, 15, 7, 5];
+
+        cascadeEls.forEach((item, idx) => {
+          const streamSweep = lerp(-42, 46, clamp((t - 7.6 + idx * 0.16) / 3.8));
+          item.winEl.style.setProperty("--w-stream-pos", `${streamSweep.toFixed(1)}%`);
+
+          if (idx === 3) {
+            // Hero Midnight Navy card: lifts forward & expands smoothly toward full showcase
+            const tx = lerp(0, 0, zoomP);
+            const ty = lerp(yTargets[idx], -14, zoomP);
+            const tz = lerp(zTargets[idx], 260, zoomP);
+            const ry = lerp(ryTargets[idx], -6, zoomP);
+            const rx = lerp(4, 5.5, zoomP);
+            const sc = lerp(1.0, 1.38, zoomP);
+            item.holder.style.opacity = "1";
+            item.holder.style.zIndex = "20";
+            item.holder.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, ${tz.toFixed(1)}px) rotateX(${rx.toFixed(1)}deg) rotateY(${ry.toFixed(1)}deg) scale(${sc.toFixed(3)})`;
+            item.tag.style.opacity = String(1 - zoomP);
+          } else {
+            // Other 5 layered theme cards fan out, then glide outward & fade as Midnight Navy takes center stage
+            const spread = lerp(0.25, 1.0, enterP);
+            const pushOut = 1 + zoomP * 0.55;
+            const tx = xTargets[idx] * spread * pushOut;
+            const ty = yTargets[idx] + zoomP * 36;
+            const tz = zTargets[idx] - zoomP * 240;
+            const ry = ryTargets[idx] * lerp(0.5, 1.0, enterP);
+            item.holder.style.opacity = String(clamp(1 - zoomP * 1.45));
+            item.holder.style.zIndex = String(zIndices[idx]);
+            item.holder.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, ${tz.toFixed(1)}px) rotateX(4deg) rotateY(${ry.toFixed(1)}deg)`;
+            item.tag.style.opacity = String(clamp((enterP - 0.35) * 1.6) * (1 - zoomP));
+          }
+        });
+      }
+
+      // High-res solo Midnight Navy window fades seamlessly in at t=11.2 -> 14.4s!
+      const soloA = smoothstep(11.15, 11.95, t) * (1 - smoothstep(13.9, 14.4, t));
+      if (soloA > 0.005) {
+        const sp = clamp((t - 11.2) / 3.2);
+        const streamPos = lerp(-42, 48, easeInOutCubic(sp));
+        applyWindowPalette(mainWin, THEMES.midnight, TYPOS.starlightDark, {
+          glowStrength: 0.92,
+          sheenStrength: 0.92,
+          baseOpacity: 0.80,
+          streamPos: `${streamPos.toFixed(1)}%`,
+          bevelGlow: 0.80,
+        });
+        desktopLayer.style.opacity = String(soloA * 0.48);
+        winCam.style.opacity = String(soloA);
+        const rotY = lerp(-8.5, -2.5, easeInOutCubic(sp));
+        const rotX = lerp(6.0, 3.2, easeInOutCubic(sp));
+        const sc = lerp(0.90, 0.98, easeOutCubic(sp));
+        winWrap.style.transform = `translate3d(0px, ${lerp(30, 18, sp).toFixed(1)}px, 0px) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) scale(${sc.toFixed(4)})`;
+      }
+
+      // Captions for 2a vs 2b
+      if (t < 11.2) {
+        topCaption.style.opacity = String(segFade(t, 7.8, 11.1, 0.4, 0.35));
+        capZh.textContent = "六大单色系光学磨砂主题";
+        capEn.textContent = "Six Signature Glass Palettes";
+      } else {
+        topCaption.style.opacity = String(segFade(t, 11.3, 14.2, 0.35, 0.35));
+        capZh.textContent = "深海午夜蓝";
+        capEn.textContent = "Midnight Navy";
+        themeSubPill.style.opacity = String(segFade(t, 11.4, 14.1, 0.35, 0.35));
+        themeSubPill.textContent = "配套字体：星海冷玉 · HSL 动态亮度阶梯 + 斜向棱镜流光";
+      }
+    }
+
+    // =========================================================================
+    // Scene 3 (14.4 - 18.6s): Hero Brand Reveal
+    // =========================================================================
+    if (t >= 14.3 && t <= 18.7) {
+      const a = segFade(t, 14.4, 18.6, 0.5, 0.5);
+      const p = clamp((t - 14.4) / 4.2);
+      brandReveal.style.opacity = String(a);
+      brandSubZh.textContent = "棱 镜 磨 砂  ·  为 Obsidian 而生";
+      brandSubEn.textContent = "Unified frosted glass & typography hierarchy";
+      brandMeta.textContent = "OPEN SOURCE · MIT · V0.2.0";
+      brandReveal.style.transform = `scale(${lerp(0.95, 1.02, easeOutCubic(p)).toFixed(4)})`;
+    }
+
+    // =========================================================================
+    // Scene 4 (18.6 - 20.6s): Statement Card 2 — Hierarchy
+    // =========================================================================
+    if (t >= 18.5 && t <= 20.7) {
+      const a = segFade(t, 18.6, 20.6, 0.35, 0.35);
+      titleCard.style.opacity = String(a);
+      tcZh.textContent = "层次，一眼分明。";
+      tcEn.textContent = "Hierarchy, at a glance.";
+      titleCard.style.transform = `scale(${lerp(0.97, 1.01, clamp((t - 18.6) / 2.0)).toFixed(4)})`;
+    }
+
+    // =========================================================================
+    // Scene 5 (20.6 - 28.6s): Optical Sweep Before->After + Live 4-Typography Palette Switching!
+    // =========================================================================
+    if (t >= 20.5 && t <= 28.7) {
+      const a = segFade(t, 20.6, 28.6, 0.4, 0.4);
+      const p = clamp((t - 20.6) / 8.0);
+
+      // Select active typography palette across Scene 5b!
+      let activeTypo = TYPOS.starlightDark;
+      let activeKey = "starlight";
+      let segLocalP = 0;
+      if (t < 24.8) {
+        activeTypo = TYPOS.starlightDark;
+        activeKey = "starlight";
+        segLocalP = clamp((t - 23.6) / 1.2);
+      } else if (t < 26.1) {
+        activeTypo = TYPOS.forestDark;
+        activeKey = "forest";
+        segLocalP = clamp((t - 24.8) / 1.3);
+      } else if (t < 27.3) {
+        activeTypo = TYPOS.morandiDark;
+        activeKey = "morandi";
+        segLocalP = clamp((t - 26.1) / 1.2);
+      } else {
+        activeTypo = TYPOS.tokyoDark;
+        activeKey = "tokyo";
+        segLocalP = clamp((t - 27.3) / 1.3);
+      }
+
+      // Quick prism glint sweeps across the page on each palette swap!
+      const streamPos = t < 23.6 ? -18 : lerp(-48, 52, easeOutCubic(segLocalP));
+      applyWindowPalette(mainWin, THEMES.midnight, activeTypo, {
+        glowStrength: 0.88,
+        sheenStrength: 0.82,
+        baseOpacity: 0.88,
+        streamPos: `${streamPos.toFixed(1)}%`,
+        bevelGlow: 0.65,
+      });
+
+      winCam.style.opacity = String(a);
+      const sc = lerp(1.09, 1.15, easeInOutCubic(p));
+      const tx = lerp(74, 34, easeInOutCubic(p));
+      const ty = lerp(74, 60, easeInOutCubic(p));
+      const rotY = lerp(-4.5, -1.2, p);
+      winWrap.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0px) rotateX(2.2deg) rotateY(${rotY.toFixed(2)}deg) scale(${sc.toFixed(4)})`;
+
+      // Phase 5a (20.6 - 23.5s): Optical Sweep BEFORE -> AFTER
+      if (t < 23.7) {
+        const sweepP = easeInOutCubic(clamp((t - 21.1) / 2.1));
+        const pct = sweepP * 100;
+        monoOverlay.style.opacity = String(a * (1 - smoothstep(23.25, 23.65, t)));
+        monoOverlay.style.clipPath = `inset(0 0 0 ${pct.toFixed(2)}%)`;
+
+        const beamVis = segFade(t, 20.95, 23.4, 0.2, 0.25);
+        sweepBeam.style.opacity = String(beamVis);
+        sweepBeam.style.left = `${pct.toFixed(2)}%`;
+        sweepLabels.style.opacity = String(segFade(t, 20.7, 23.5, 0.3, 0.3));
+
+        topCaption.style.opacity = String(segFade(t, 20.7, 23.6, 0.3, 0.25));
+        capZh.textContent = "四层字体配色体系";
+        capEn.textContent = "Before & After · Hierarchy Illuminated";
+      } else {
+        // Phase 5b (23.7 - 28.6s): Multi-Typography Live Switch Showcase + Bottom Dock!
+        typoDock.style.opacity = String(segFade(t, 23.7, 28.5, 0.3, 0.3));
+        ["starlight", "forest", "morandi", "tokyo"].forEach((k) => {
+          document.getElementById(`td-${k}`).classList.toggle("is-active", k === activeKey);
+        });
+        topCaption.style.opacity = String(segFade(t, 23.7, 28.5, 0.3, 0.3));
+        capZh.textContent = `字体主题 · ${activeTypo.labelZh}`;
+        capEn.textContent = activeTypo.labelEn;
+      }
+    }
+
+    // =========================================================================
+    // Scene 6 (28.6 - 38.2s): 5-Theme Rapid Showcase × Paired Typography × Prominent Prism Light Stream!
+    // Order: 深空灰银 -> 极简黑曜 -> 静谧钢蓝 -> 冰雾银白(浅) -> 清冷雾蓝(浅)
+    // =========================================================================
+    if (t >= 28.6 && t < 38.2) {
+      const slots = [
+        { s: 28.6, e: 30.5, theme: THEMES.spaceGray, typo: TYPOS.appleDark, pair: "配套字体：苹果极简 · 冷银蓝阶梯" },
+        { s: 30.5, e: 32.4, theme: THEMES.pureObsidian, typo: TYPOS.starlightDark, pair: "配套字体：星海冷玉 · 香槟金 × 冰海蓝" },
+        { s: 32.4, e: 34.3, theme: THEMES.slateBlue, typo: TYPOS.forestDark, pair: "配套字体：松林青岚 · 翡翠薄荷 × 冰川蓝" },
+        { s: 34.3, e: 36.2, theme: THEMES.frostedSilver, typo: TYPOS.appleLight, pair: "自动切换浅色 · 配套字体：苹果极简浅色" },
+        { s: 36.2, e: 38.2, theme: THEMES.mistBlue, typo: TYPOS.starlightLight, pair: "浅色天光 · 配套字体：星海冷玉浅色" },
+      ];
+      const cur = slots.find((x) => t >= x.s && t < x.e) || slots[slots.length - 1];
+      const lp = clamp((t - cur.s) / (cur.e - cur.s));
+      const a = segFade(t, 28.6, 38.2, 0.3, 0.35);
+
+      if (cur.theme.isLight) canvasMode = "light";
+
+      // Prominent sweeping diagonal prism stream gliding smoothly across every single theme!
+      const streamPos = lerp(-52, 54, easeInOutCubic(lp));
+      applyWindowPalette(mainWin, cur.theme, cur.typo, {
+        glowStrength: 0.96,
+        sheenStrength: cur.theme.isLight ? 1.0 : 0.98,
+        baseOpacity: 0.92,
+        streamPos: `${streamPos.toFixed(1)}%`,
+        bevelGlow: 0.92,
+      });
+
+      winCam.style.opacity = String(a);
+      // Gentle rhythmic 3D perspective glide across the 5 themes
+      const rotY = lerp(-8.5, 7.5, easeInOutCubic(clamp((t - 28.6) / 9.6)));
+      const rotX = lerp(5.5, 3.8, lp);
+      const sc = lerp(0.91, 0.965, easeOutCubic(lp));
+      winWrap.style.transform = `translate3d(0px, 34px, 0px) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) scale(${sc.toFixed(4)})`;
+
+      const capA = segFade(t, cur.s, cur.e, 0.22, 0.22);
+      topCaption.style.opacity = String(capA);
+      capZh.textContent = cur.theme.zh;
+      capEn.textContent = cur.theme.en;
+      themeSubPill.style.opacity = String(capA);
+      themeSubPill.textContent = cur.pair;
+    }
+
+    // =========================================================================
+    // Scene 7a (38.2 - 40.0s): Statement Card 3
+    // =========================================================================
+    if (t >= 38.1 && t <= 40.1) {
+      const a = segFade(t, 38.2, 40.0, 0.35, 0.35);
+      titleCard.style.opacity = String(a);
+      tcZh.textContent = "一切质感，随手可调。";
+      tcEn.textContent = "Every ray, under your control.";
+      titleCard.style.transform = `scale(${lerp(0.97, 1.01, clamp((t - 38.2) / 1.8)).toFixed(4)})`;
+    }
+
+    // =========================================================================
+    // Scene 7b (40.0 - 44.8s): Built-in Visual Settings Modal + Live Cursor
+    // =========================================================================
+    if (t >= 39.9 && t <= 44.9) {
+      const p = clamp((t - 40.0) / 4.8);
+      const a = segFade(t, 40.0, 44.8, 0.4, 0.4);
+
+      const sheenDrag = easeInOutCubic(clamp((t - 40.4) / 1.4));
+      const sheenVal = lerp(0.28, 0.96, sheenDrag);
+      const glowVal = lerp(0.64, 0.92, sheenDrag);
+
+      document.getElementById("sl-glow-fill").style.width = `${(glowVal * 100).toFixed(1)}%`;
+      document.getElementById("sl-glow-thumb").style.left = `${(glowVal * 100).toFixed(1)}%`;
+      document.getElementById("sl-glow-val").textContent = glowVal.toFixed(2);
+
+      document.getElementById("sl-sheen-fill").style.width = `${(sheenVal * 100).toFixed(1)}%`;
+      document.getElementById("sl-sheen-thumb").style.left = `${(sheenVal * 100).toFixed(1)}%`;
+      document.getElementById("sl-sheen-val").textContent = sheenVal.toFixed(2);
+
+      let activeTypoKey = "starlight";
+      let activeTypoObj = TYPOS.starlightDark;
+      if (t >= 42.5 && t < 43.7) {
+        activeTypoKey = "tokyo";
+        activeTypoObj = TYPOS.tokyoDark;
+      } else if (t >= 43.7) {
+        activeTypoKey = "amber";
+        activeTypoObj = TYPOS.amberDark;
+      }
+      updateModalTypography(activeTypoKey);
+
+      applyWindowPalette(mainWin, THEMES.midnight, activeTypoObj, {
+        glowStrength: glowVal,
+        sheenStrength: sheenVal,
+        baseOpacity: 0.82,
+        streamPos: `${lerp(-35, 45, sheenDrag).toFixed(1)}%`,
+        bevelGlow: 0.72,
+      });
+
+      winCam.style.opacity = String(a);
+      modalLayer.style.opacity = String(a);
+      const sc = lerp(1.06, 1.11, easeInOutCubic(p));
+      winWrap.style.transform = `translate3d(0px, 20px, 0px) rotateX(2deg) rotateY(${lerp(-2, 1.5, p).toFixed(2)}deg) scale(${sc.toFixed(4)})`;
+
+      let cx = 1140, cy = 488, clickPulse = 0;
+      if (t < 40.4) {
+        const k = easeOutCubic(clamp((t - 40.0) / 0.4));
+        cx = lerp(1380, 1140, k);
+        cy = lerp(620, 488, k);
+      } else if (t < 41.9) {
+        cx = lerp(1140, 1300, sheenDrag);
+        cy = 488;
+      } else if (t < 42.5) {
+        const k = easeInOutCubic(clamp((t - 41.9) / 0.58));
+        cx = lerp(1300, 960, k);
+        cy = lerp(488, 578, k);
+      } else if (t < 43.1) {
+        cx = 960; cy = 578;
+        clickPulse = clamp((t - 42.5) / 0.32);
+      } else if (t < 43.7) {
+        const k = easeInOutCubic(clamp((t - 43.1) / 0.55));
+        cx = lerp(960, 1225, k);
+        cy = 578;
+      } else {
+        cx = 1225; cy = 578;
+        clickPulse = clamp((t - 43.7) / 0.32);
+      }
+      cursor.style.opacity = String(a);
+      cursor.style.transform = `translate3d(${cx.toFixed(1)}px, ${cy.toFixed(1)}px, 0)`;
+      if (clickPulse > 0 && clickPulse < 1) {
+        cursorRing.style.opacity = String(1 - clickPulse);
+        cursorRing.style.transform = `scale(${lerp(0.3, 1.55, clickPulse).toFixed(2)})`;
+      }
+
+      topCaption.style.opacity = String(a);
+      capZh.textContent = "内置可视化设置中心 · 实时预览";
+      capEn.textContent = "Zero External Dependencies";
+    }
+
+    // =========================================================================
+    // Scene 8 (44.8 - 48.2s): Native OS Window Translucency Showcase
+    // =========================================================================
+    if (t >= 44.7 && t <= 48.3) {
+      const p = clamp((t - 44.8) / 3.4);
+      const a = segFade(t, 44.8, 48.2, 0.4, 0.4);
+      const baseOp = lerp(0.86, 0.32, easeInOutCubic(clamp(p / 0.65)));
+      applyWindowPalette(mainWin, THEMES.midnight, TYPOS.starlightDark, {
+        glowStrength: 0.78,
+        sheenStrength: 0.88,
+        baseOpacity: baseOp,
+        streamPos: `${lerp(-40, 42, p).toFixed(1)}%`,
+        bevelGlow: 0.82,
+      });
+      desktopLayer.style.opacity = String(a * 0.96);
+      winCam.style.opacity = String(a);
+      const rotY = lerp(6, -5, easeInOutCubic(p));
+      winWrap.style.transform = `translate3d(0px, 24px, 0px) rotateX(4deg) rotateY(${rotY.toFixed(2)}deg) scale(${lerp(0.93, 0.97, p).toFixed(4)})`;
+
+      topCaption.style.opacity = String(a);
+      capZh.textContent = "原生窗口透视，跨越双端";
+      capEn.textContent = "Windows Acrylic · macOS Vibrancy";
+    }
+
+    // =========================================================================
+    // Scene 9 (48.2 - 52.0s): End Card
+    // =========================================================================
+    if (t >= 48.1 && t <= 52.0) {
+      const a = segFade(t, 48.2, 52.0, 0.5, 0.01);
+      const p = clamp((t - 48.2) / 3.8);
+      brandReveal.style.opacity = String(a);
+      brandSubZh.textContent = "棱 镜 磨 砂  ·  Obsidian 一站式光学美化插件";
+      brandSubEn.textContent = "Light, glass, and effortless readability.";
+      brandMeta.textContent = "GITHUB OPEN SOURCE · MIT LICENSE · V0.2.0";
+      brandReveal.style.transform = `scale(${lerp(0.96, 1.01, easeOutCubic(p)).toFixed(4)})`;
+      endPills.style.opacity = String(smoothstep(48.6, 49.3, t) * a);
+
+      if (t > 51.2) {
+        fadeCurtain.style.opacity = String(smoothstep(51.2, 52.0, t));
+      }
+    }
+
+    drawBackgroundCanvas(t, canvasMode);
+    drawForegroundOptics(t);
+  };
+
+  // Dedicated 16:9 Bilibili / GitHub Hero Cover Frame
+  window.__renderCover = function () {
+    window.__renderFrame(16.0);
+    brandReveal.style.opacity = "0";
+    titleCard.style.opacity = "0";
+    topCaption.style.opacity = "0";
+    themeSubPill.style.opacity = "0";
+    fadeCurtain.style.opacity = "0";
+    fgCtx.clearRect(0, 0, 1920, 1080);
+
+    desktopLayer.style.opacity = "0.52";
+    applyWindowPalette(mainWin, THEMES.midnight, TYPOS.starlightDark, {
+      glowStrength: 0.92,
+      sheenStrength: 0.92,
+      baseOpacity: 0.78,
+      streamPos: "-4%",
+      bevelGlow: 0.85,
+    });
+    winCam.style.opacity = "1";
+    winWrap.style.transform = "translate3d(420px, 28px, 0px) rotateX(6deg) rotateY(-15deg) rotateZ(-1.2deg) scale(0.92)";
+
+    coverLockup.style.display = "flex";
+    drawBackgroundCanvas(16.0, "cover");
+  };
+
+  if (!navigator.webdriver && new URLSearchParams(location.search).get("manual") !== "1") {
+    const start = performance.now();
+    const tick = (now) => {
+      const t = ((now - start) / 1000) % 52.0;
+      window.__renderFrame(t);
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  } else {
+    window.__renderFrame(0);
+  }
+})();
+</script>
+</body>
+</html>
