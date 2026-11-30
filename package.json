@@ -1,8 +1,8 @@
 {
   "name": "prism-glass",
-  "version": "0.2.0",
-  "description": "Unified macOS frosted glass UI, native Windows/macOS window translucency, and multi-tier typography color hierarchy for Obsidian.",
-  "author": "neoalex11",
+  "version": "0.2.1",
+  "description": "Apply macOS frosted glass UI, native Windows/macOS window translucency, and multi-tier typography color hierarchy with visual presets.",
+  "author": "neo",
   "repository": {
     "type": "git",
     "url": "https://github.com/neoalex11/prism-glass.git"
@@ -15,7 +15,8 @@
   "scripts": {
     "dev": "node esbuild.config.mjs",
     "build": "tsc -noEmit -skipLibCheck && node esbuild.config.mjs production",
-    "typecheck": "tsc -noEmit -skipLibCheck"
+    "typecheck": "tsc -noEmit -skipLibCheck",
+    "lint": "eslint ."
   },
   "keywords": [
     "obsidian",
@@ -29,7 +30,11 @@
   "license": "MIT",
   "devDependencies": {
     "@types/node": "^22.0.0",
+    "@typescript-eslint/eslint-plugin": "^8.74.0",
+    "@typescript-eslint/parser": "^8.74.0",
     "esbuild": "^0.24.0",
+    "eslint": "^9.39.5",
+    "eslint-plugin-obsidianmd": "^0.6.0",
     "obsidian": "latest",
     "typescript": "^5.6.0"
   }

@@ -28,9 +28,7 @@ class ImportConfigModal extends Modal {
   onOpen(): void {
     const { contentEl } = this;
     contentEl.empty();
-    contentEl.createEl("h3", {
-      text: t("导入 PrismGlass 配置 (JSON)", "Import PrismGlass configuration (JSON)"),
-    });
+    this.setTitle(t("导入 PrismGlass 配置 (JSON)", "Import PrismGlass configuration (JSON)"));
     contentEl.createEl("p", {
       text: t(
         "粘贴之前导出的 JSON 配置文本，点击导入后立即生效。",
@@ -60,9 +58,8 @@ class ImportConfigModal extends Modal {
       text: t("导入并应用", "Import & apply"),
       cls: "mod-cta",
     });
-    importBtn.addEventListener("click", async () => {
-      await this.onImport(this.value);
-      this.close();
+    importBtn.addEventListener("click", () => {
+      void this.onImport(this.value).then(() => this.close());
     });
   }
 
@@ -87,11 +84,14 @@ export class PrismGlassSettingTab extends PluginSettingTab {
     const isDark = this.plugin.styleEngine.isDarkMode();
     const matStatus = this.plugin.windowMaterial.getStatus();
 
-    // Header banner
+    // Status bar (no manual h2 repeating plugin name per Obsidian settings guidelines)
     const header = containerEl.createDiv({ cls: "pg-settings-header" });
     const titleWrap = header.createDiv({ cls: "pg-settings-title-wrap" });
-    titleWrap.createEl("h2", { text: "PrismGlass" });
-    titleWrap.createEl("span", {
+    titleWrap.createSpan({
+      text: t("光学磨砂与字体层级控制台", "Optical glass & typography studio"),
+      cls: "pg-settings-subtitle",
+    });
+    titleWrap.createSpan({
       text: `v${this.plugin.manifest.version}`,
       cls: "pg-version-tag",
     });
@@ -105,14 +105,14 @@ export class PrismGlassSettingTab extends PluginSettingTab {
           )
         : t("纯应用内毛玻璃模式", "In-app frosted glass mode");
 
-    header.createEl("span", {
+    header.createSpan({
       text: badgeText,
       cls: `pg-status-badge ${
         settings.enabled && matStatus.activeMaterial !== "none" ? "is-active" : ""
       }`,
     });
 
-    // Master switch
+    // Master switches
     new Setting(containerEl)
       .setName(t("启用 PrismGlass", "Enable PrismGlass"))
       .setDesc(
@@ -160,17 +160,18 @@ export class PrismGlassSettingTab extends PluginSettingTab {
       });
 
       const preview = card.createDiv({ cls: "pg-swatch-preview" });
-      if (preset.id === "custom") {
-        preview.style.background = `linear-gradient(128deg, transparent 28%, rgba(255,255,255,0.22) 42%, transparent 56%), radial-gradient(circle at 22% 22%, ${settings.customGlowColor}, ${settings.customBaseColor} 78%)`;
-      } else if (preset.id === "auto") {
-        preview.style.background = `linear-gradient(135deg, #12151c 0%, #475874 48%, #c8d8f0 52%, #edf1f7 100%)`;
-      } else {
-        preview.style.background = `linear-gradient(128deg, transparent 26%, color-mix(in srgb, ${preset.swatch[2]} 32%, transparent) 42%, transparent 58%), radial-gradient(circle at 22% 20%, ${preset.swatch[1]}, ${preset.swatch[0]} 78%)`;
-      }
+      const bgCss =
+        preset.id === "custom"
+          ? `linear-gradient(128deg, transparent 28%, rgba(255,255,255,0.22) 42%, transparent 56%), radial-gradient(circle at 22% 22%, ${settings.customGlowColor}, ${settings.customBaseColor} 78%)`
+          : preset.id === "auto"
+            ? "linear-gradient(135deg, #12151c 0%, #475874 48%, #c8d8f0 52%, #edf1f7 100%)"
+            : `linear-gradient(128deg, transparent 26%, color-mix(in srgb, ${preset.swatch[2]} 32%, transparent) 42%, transparent 58%), radial-gradient(circle at 22% 20%, ${preset.swatch[1]}, ${preset.swatch[0]} 78%)`;
+      preview.setCssProps({ "--pg-swatch-bg": bgCss });
 
       const accentDot = preview.createSpan({ cls: "pg-swatch-dot" });
-      accentDot.style.backgroundColor =
-        preset.id === "custom" ? settings.customGlowColor : preset.swatch[2];
+      accentDot.setCssProps({
+        "--pg-dot-bg": preset.id === "custom" ? settings.customGlowColor : preset.swatch[2],
+      });
 
       const labelRow = card.createDiv({ cls: "pg-swatch-label-row" });
       labelRow.createSpan({
@@ -189,7 +190,9 @@ export class PrismGlassSettingTab extends PluginSettingTab {
         await this.plugin.saveAndApply(true);
         this.display();
       };
-      card.addEventListener("click", selectPreset);
+      card.addEventListener("click", () => {
+        void selectPreset();
+      });
       card.addEventListener("keydown", (e) => {
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
@@ -244,7 +247,6 @@ export class PrismGlassSettingTab extends PluginSettingTab {
         slider
           .setLimits(0, 1, 0.05)
           .setValue(settings.glowStrength)
-          .setDynamicTooltip()
           .onChange(async (val) => {
             settings.glowStrength = val;
             await this.plugin.saveAndApply();
@@ -263,7 +265,6 @@ export class PrismGlassSettingTab extends PluginSettingTab {
         slider
           .setLimits(0, 1, 0.05)
           .setValue(settings.sheenStrength)
-          .setDynamicTooltip()
           .onChange(async (val) => {
             settings.sheenStrength = val;
             await this.plugin.saveAndApply();
@@ -292,7 +293,6 @@ export class PrismGlassSettingTab extends PluginSettingTab {
         slider
           .setLimits(0, 120, 4)
           .setValue(settings.glowBlur)
-          .setDynamicTooltip()
           .onChange(async (val) => {
             settings.glowBlur = val;
             await this.plugin.saveAndApply();
@@ -311,7 +311,6 @@ export class PrismGlassSettingTab extends PluginSettingTab {
         slider
           .setLimits(0, 1, 0.02)
           .setValue(settings.backdropOpacity)
-          .setDynamicTooltip()
           .onChange(async (val) => {
             settings.backdropOpacity = val;
             await this.plugin.saveAndApply();
@@ -330,7 +329,6 @@ export class PrismGlassSettingTab extends PluginSettingTab {
         slider
           .setLimits(6, 48, 2)
           .setValue(settings.surfaceBlur)
-          .setDynamicTooltip()
           .onChange(async (val) => {
             settings.surfaceBlur = val;
             await this.plugin.saveAndApply();
@@ -349,7 +347,6 @@ export class PrismGlassSettingTab extends PluginSettingTab {
         slider
           .setLimits(0.2, 0.96, 0.02)
           .setValue(settings.surfaceOpacity)
-          .setDynamicTooltip()
           .onChange(async (val) => {
             settings.surfaceOpacity = val;
             await this.plugin.saveAndApply();
@@ -363,7 +360,6 @@ export class PrismGlassSettingTab extends PluginSettingTab {
         slider
           .setLimits(0, 0.08, 0.005)
           .setValue(settings.grainOpacity)
-          .setDynamicTooltip()
           .onChange(async (val) => {
             settings.grainOpacity = val;
             await this.plugin.saveAndApply();
@@ -460,11 +456,9 @@ export class PrismGlassSettingTab extends PluginSettingTab {
       );
 
     if (settings.typographyEnabled) {
-      // Live typography preview box
       this.previewContainer = containerEl.createDiv({ cls: "pg-typo-preview" });
       this.refreshPreview();
 
-      // Visual preset cards for typography
       const typoGrid = containerEl.createDiv({ cls: "pg-typo-grid" });
       for (const preset of TYPOGRAPHY_PRESETS) {
         const colors = isDark ? preset.dark : preset.light;
@@ -482,7 +476,7 @@ export class PrismGlassSettingTab extends PluginSettingTab {
         const dots = topRow.createDiv({ cls: "pg-typo-dots" });
         for (const hex of [colors.folder, colors.h1, colors.h2, colors.h3, colors.bold]) {
           const dot = dots.createSpan({ cls: "pg-typo-dot" });
-          dot.style.backgroundColor = hex;
+          dot.setCssProps({ "--pg-dot-bg": hex });
         }
 
         card.createDiv({
@@ -495,7 +489,9 @@ export class PrismGlassSettingTab extends PluginSettingTab {
           await this.plugin.saveAndApply();
           this.display();
         };
-        card.addEventListener("click", chooseTypo);
+        card.addEventListener("click", () => {
+          void chooseTypo();
+        });
         card.addEventListener("keydown", (e) => {
           if (e.key === "Enter" || e.key === " ") {
             e.preventDefault();
@@ -511,7 +507,7 @@ export class PrismGlassSettingTab extends PluginSettingTab {
       });
       const customTop = customCard.createDiv({ cls: "pg-typo-card-top" });
       customTop.createSpan({
-        text: t("自定义配色", "Custom Colors"),
+        text: t("自定义配色", "Custom colors"),
         cls: "pg-typo-card-title",
       });
       const customDots = customTop.createDiv({ cls: "pg-typo-dots" });
@@ -523,10 +519,13 @@ export class PrismGlassSettingTab extends PluginSettingTab {
         settings.customTypography.bold,
       ]) {
         const dot = customDots.createSpan({ cls: "pg-typo-dot" });
-        dot.style.backgroundColor = hex;
+        dot.setCssProps({ "--pg-dot-bg": hex });
       }
       customCard.createDiv({
-        text: t("展开 13 项逐级颜色取色器，支持从预设一键复制微调", "Full 13-role color pickers with one-click clone from any preset"),
+        text: t(
+          "展开 13 项逐级颜色取色器，支持从预设一键复制微调",
+          "Full 13-role color pickers with one-click clone from any preset"
+        ),
         cls: "pg-typo-card-desc",
       });
       const selectCustomTypo = async () => {
@@ -534,7 +533,9 @@ export class PrismGlassSettingTab extends PluginSettingTab {
         await this.plugin.saveAndApply();
         this.display();
       };
-      customCard.addEventListener("click", selectCustomTypo);
+      customCard.addEventListener("click", () => {
+        void selectCustomTypo();
+      });
       customCard.addEventListener("keydown", (e) => {
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
@@ -542,7 +543,6 @@ export class PrismGlassSettingTab extends PluginSettingTab {
         }
       });
 
-      // Custom typography pickers
       if (settings.typographyPreset === "custom") {
         let cloneSource: TypographyPresetId = "starlight";
         new Setting(containerEl)
@@ -714,7 +714,7 @@ export class PrismGlassSettingTab extends PluginSettingTab {
         btn.setButtonText(t("导入 JSON", "Import JSON")).onClick(() => {
           new ImportConfigModal(this.app, async (raw) => {
             try {
-              const parsed = JSON.parse(raw);
+              const parsed: unknown = JSON.parse(raw);
               this.plugin.settings = sanitizeSettings(parsed);
               await this.plugin.saveAndApply(true);
               this.plugin.refreshRibbonIcon();
@@ -733,10 +733,10 @@ export class PrismGlassSettingTab extends PluginSettingTab {
       .addButton((btn) =>
         btn
           .setButtonText(t("恢复默认", "Reset"))
-          .setWarning()
+          .setClass("mod-warning")
           .onClick(async () => {
             this.plugin.settings = sanitizeSettings(DEFAULT_SETTINGS);
-            await this.plugin.saveAndApply();
+            await this.plugin.saveAndApply(true);
             this.plugin.refreshRibbonIcon();
             this.display();
             new Notice(t("PrismGlass 已恢复默认设置", "PrismGlass settings reset to defaults"));
@@ -756,52 +756,67 @@ export class PrismGlassSettingTab extends PluginSettingTab {
       isDark
     );
 
-    // Sidebar preview
+    container.setCssProps({
+      "--pg-pv-folder": colors.folder,
+      "--pg-pv-file": colors.file,
+      "--pg-pv-file-active": colors.fileActive,
+      "--pg-pv-title": colors.noteTitle,
+      "--pg-pv-h1": colors.h1,
+      "--pg-pv-h2": colors.h2,
+      "--pg-pv-h3": colors.h3,
+      "--pg-pv-body": colors.body,
+      "--pg-pv-bold": colors.bold,
+      "--pg-pv-code": colors.code,
+      "--pg-pv-link": colors.link,
+    });
+
     const sidebar = container.createDiv({ cls: "pg-preview-sidebar" });
-    const folderEl = sidebar.createDiv({ cls: "pg-preview-folder" });
-    folderEl.setText(t("▸ 嵌入式与机器人", "▸ Engineering Notes"));
-    folderEl.style.color = colors.folder;
+    sidebar.createDiv({
+      cls: "pg-preview-folder",
+      text: t("▸ 嵌入式与机器人", "▸ Engineering Notes"),
+    });
+    sidebar.createDiv({
+      cls: "pg-preview-file is-active",
+      text: t("  视觉架构设计.md", "  Architecture.md"),
+    });
+    sidebar.createDiv({
+      cls: "pg-preview-file",
+      text: t("  实验记录.md", "  Lab Journal.md"),
+    });
 
-    const file1 = sidebar.createDiv({ cls: "pg-preview-file is-active" });
-    file1.setText(t("  视觉架构设计.md", "  Architecture.md"));
-    file1.style.color = colors.fileActive;
-
-    const file2 = sidebar.createDiv({ cls: "pg-preview-file" });
-    file2.setText(t("  实验记录.md", "  Lab Journal.md"));
-    file2.style.color = colors.file;
-
-    // Document preview
     const doc = container.createDiv({ cls: "pg-preview-doc" });
-    const titleEl = doc.createDiv({ cls: "pg-preview-title" });
-    titleEl.setText(t("笔记大标题 · PrismGlass", "Note Title · PrismGlass"));
-    titleEl.style.color = colors.noteTitle;
-
-    const h1 = doc.createDiv({ cls: "pg-preview-h1" });
-    h1.setText(t("H1 一级章节标题", "H1 Primary Section"));
-    h1.style.color = colors.h1;
-
-    const h2 = doc.createDiv({ cls: "pg-preview-h2" });
-    h2.setText(t("H2 二级子标题", "H2 Subsection Heading"));
-    h2.style.color = colors.h2;
-
-    const h3 = doc.createDiv({ cls: "pg-preview-h3" });
-    h3.setText(t("H3 三级要点标题", "H3 Detail Heading"));
-    h3.style.color = colors.h3;
+    doc.createDiv({
+      cls: "pg-preview-title",
+      text: t("笔记大标题 · PrismGlass", "Note Title · PrismGlass"),
+    });
+    doc.createDiv({
+      cls: "pg-preview-h1",
+      text: t("H1 一级章节标题", "H1 Primary Section"),
+    });
+    doc.createDiv({
+      cls: "pg-preview-h2",
+      text: t("H2 二级子标题", "H2 Subsection Heading"),
+    });
+    doc.createDiv({
+      cls: "pg-preview-h3",
+      text: t("H3 三级要点标题", "H3 Detail Heading"),
+    });
 
     const bodyLine = doc.createDiv({ cls: "pg-preview-body" });
-    bodyLine.style.color = colors.body;
     bodyLine.createSpan({ text: t("正文清晰柔和，", "Calm readable body with ") });
-    const boldSpan = bodyLine.createSpan({ text: t("加粗重点", "bold focus") });
-    boldSpan.style.color = colors.bold;
-    boldSpan.style.fontWeight = "650";
+    bodyLine.createSpan({
+      text: t("加粗重点", "bold focus"),
+      cls: "pg-preview-bold",
+    });
     bodyLine.createSpan({ text: " · " });
-    const codeSpan = bodyLine.createSpan({
+    bodyLine.createSpan({
       text: "inline_code()",
       cls: "pg-preview-code",
     });
-    codeSpan.style.color = colors.code;
     bodyLine.createSpan({ text: " · " });
-    const linkSpan = bodyLine.createSpan({ text: t("双向链接", "[[Wiki Link]]") });
-    linkSpan.style.color = colors.link;
+    bodyLine.createSpan({
+      text: t("双向链接", "[[Wiki Link]]"),
+      cls: "pg-preview-link",
+    });
   }
 }

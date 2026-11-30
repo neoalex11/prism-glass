@@ -14,23 +14,33 @@ const MANAGED_BODY_CLASSES = [
 
 export class PrismStyleEngine {
   private appliedProps = new Set<string>();
+  private trackedDocs = new Set<Document>();
 
-  public isDarkMode(): boolean {
-    return document.body.classList.contains("theme-dark");
+  public isDarkMode(doc: Document = activeDocument): boolean {
+    return doc.body.classList.contains("theme-dark");
   }
 
-  private setProp(name: string, value: string): void {
-    document.body.style.setProperty(name, value);
+  private setProp(doc: Document, name: string, value: string): void {
+    doc.body.style.setProperty(name, value);
     this.appliedProps.add(name);
   }
 
-  public apply(settings: PrismGlassSettings, isNativeTranslucent: boolean): void {
+  private removeProp(doc: Document, name: string): void {
+    doc.body.style.removeProperty(name);
+  }
+
+  public applyToDocument(
+    doc: Document,
+    settings: PrismGlassSettings,
+    isNativeTranslucent: boolean
+  ): void {
+    this.trackedDocs.add(doc);
     if (!settings.enabled) {
-      this.clear();
+      this.clearDocument(doc);
       return;
     }
 
-    const isDark = this.isDarkMode();
+    const isDark = this.isDarkMode(doc);
     const glass = resolveGlassPalette(
       settings.glassPreset,
       settings.customBaseColor,
@@ -43,76 +53,96 @@ export class PrismStyleEngine {
       isDark
     );
 
-    // Toggle body feature classes
-    document.body.classList.add("prism-glass-enabled");
-    document.body.classList.toggle("pg-typography-enabled", settings.typographyEnabled);
-    document.body.classList.toggle("pg-folder-bold", settings.folderBold);
-    document.body.classList.toggle("pg-dim-hash", settings.dimHeadingHash);
-    document.body.classList.toggle("pg-code-pill", settings.codePill);
-    document.body.classList.toggle("pg-floating-glass", settings.floatingGlassChrome);
-    document.body.classList.toggle("pg-auto-hide-ribbon", settings.autoHideRibbon);
-    document.body.classList.toggle("pg-shimmer-enabled", settings.ambientShimmer);
+    const body = doc.body;
+    body.classList.add("prism-glass-enabled");
+    body.classList.toggle("pg-typography-enabled", settings.typographyEnabled);
+    body.classList.toggle("pg-folder-bold", settings.folderBold);
+    body.classList.toggle("pg-dim-hash", settings.dimHeadingHash);
+    body.classList.toggle("pg-code-pill", settings.codePill);
+    body.classList.toggle("pg-floating-glass", settings.floatingGlassChrome);
+    body.classList.toggle("pg-auto-hide-ribbon", settings.autoHideRibbon);
+    body.classList.toggle("pg-shimmer-enabled", settings.ambientShimmer);
 
     // Ambient glass backdrop variables
-    this.setProp("--pg-base", glass.base);
-    this.setProp("--pg-glow-1", glass.glow1);
-    this.setProp("--pg-glow-2", glass.glow2);
-    this.setProp("--pg-glow-3", glass.glow3);
-    this.setProp("--pg-glow-4", glass.glow4);
-    this.setProp("--pg-sheen", glass.sheen);
-    this.setProp("--pg-accent", glass.accent);
-    this.setProp("--pg-accent-hover", glass.accentHover);
+    this.setProp(doc, "--pg-base", glass.base);
+    this.setProp(doc, "--pg-glow-1", glass.glow1);
+    this.setProp(doc, "--pg-glow-2", glass.glow2);
+    this.setProp(doc, "--pg-glow-3", glass.glow3);
+    this.setProp(doc, "--pg-glow-4", glass.glow4);
+    this.setProp(doc, "--pg-sheen", glass.sheen);
+    this.setProp(doc, "--pg-accent", glass.accent);
+    this.setProp(doc, "--pg-accent-hover", glass.accentHover);
 
-    this.setProp("--pg-glow-strength", String(settings.glowStrength));
-    this.setProp("--pg-sheen-strength", String(settings.sheenStrength));
-    this.setProp("--pg-glow-blur", `${settings.glowBlur}px`);
+    this.setProp(doc, "--pg-glow-strength", String(settings.glowStrength));
+    this.setProp(doc, "--pg-sheen-strength", String(settings.sheenStrength));
+    this.setProp(doc, "--pg-glow-blur", `${settings.glowBlur}px`);
     this.setProp(
+      doc,
       "--pg-backdrop-opacity",
       isNativeTranslucent ? String(settings.backdropOpacity) : "1"
     );
-    this.setProp("--pg-surface-blur", `${settings.surfaceBlur}px`);
-    this.setProp("--pg-surface-opacity", String(settings.surfaceOpacity));
-    this.setProp("--pg-grain-opacity", String(settings.grainOpacity));
+    this.setProp(doc, "--pg-surface-blur", `${settings.surfaceBlur}px`);
+    this.setProp(doc, "--pg-surface-opacity", String(settings.surfaceOpacity));
+    this.setProp(doc, "--pg-grain-opacity", String(settings.grainOpacity));
 
-    // Clear Obsidian shell variables when native translucency is active
     if (isNativeTranslucent) {
-      this.setProp("--workspace-background-translucent", "transparent");
-      this.setProp("--titlebar-background", "transparent");
-      this.setProp("--titlebar-background-focused", "transparent");
+      this.setProp(doc, "--workspace-background-translucent", "transparent");
+      this.setProp(doc, "--titlebar-background", "transparent");
+      this.setProp(doc, "--titlebar-background-focused", "transparent");
     } else {
-      this.removeProp("--workspace-background-translucent");
-      this.removeProp("--titlebar-background");
-      this.removeProp("--titlebar-background-focused");
+      this.removeProp(doc, "--workspace-background-translucent");
+      this.removeProp(doc, "--titlebar-background");
+      this.removeProp(doc, "--titlebar-background-focused");
     }
 
     // Typography hierarchy variables
-    this.setProp("--pg-folder", typo.folder);
-    this.setProp("--pg-file", typo.file);
-    this.setProp("--pg-file-active", typo.fileActive);
-    this.setProp("--pg-note-title", typo.noteTitle);
-    this.setProp("--pg-h1", typo.h1);
-    this.setProp("--pg-h2", typo.h2);
-    this.setProp("--pg-h3", typo.h3);
-    this.setProp("--pg-h4", typo.h4);
-    this.setProp("--pg-body", typo.body);
-    this.setProp("--pg-bold", typo.bold);
-    this.setProp("--pg-italic", typo.italic);
-    this.setProp("--pg-link", typo.link);
-    this.setProp("--pg-code", typo.code);
+    this.setProp(doc, "--pg-folder", typo.folder);
+    this.setProp(doc, "--pg-file", typo.file);
+    this.setProp(doc, "--pg-file-active", typo.fileActive);
+    this.setProp(doc, "--pg-note-title", typo.noteTitle);
+    this.setProp(doc, "--pg-h1", typo.h1);
+    this.setProp(doc, "--pg-h2", typo.h2);
+    this.setProp(doc, "--pg-h3", typo.h3);
+    this.setProp(doc, "--pg-h4", typo.h4);
+    this.setProp(doc, "--pg-body", typo.body);
+    this.setProp(doc, "--pg-bold", typo.bold);
+    this.setProp(doc, "--pg-italic", typo.italic);
+    this.setProp(doc, "--pg-link", typo.link);
+    this.setProp(doc, "--pg-code", typo.code);
   }
 
-  private removeProp(name: string): void {
-    document.body.style.removeProperty(name);
-    this.appliedProps.delete(name);
+  public apply(settings: PrismGlassSettings, isNativeTranslucent: boolean): void {
+    this.trackedDocs.add(activeDocument);
+    for (const doc of Array.from(this.trackedDocs)) {
+      if (!doc.defaultView || doc.defaultView.closed) {
+        this.trackedDocs.delete(doc);
+        continue;
+      }
+      this.applyToDocument(doc, settings, isNativeTranslucent);
+    }
+  }
+
+  public clearDocument(doc: Document): void {
+    for (const cls of MANAGED_BODY_CLASSES) {
+      doc.body.classList.remove(cls);
+    }
+    for (const prop of this.appliedProps) {
+      doc.body.style.removeProperty(prop);
+    }
+  }
+
+  public untrackDocument(doc: Document): void {
+    this.clearDocument(doc);
+    this.trackedDocs.delete(doc);
   }
 
   public clear(): void {
-    for (const cls of MANAGED_BODY_CLASSES) {
-      document.body.classList.remove(cls);
+    for (const doc of Array.from(this.trackedDocs)) {
+      if (doc.defaultView && !doc.defaultView.closed) {
+        this.clearDocument(doc);
+      }
     }
-    for (const prop of this.appliedProps) {
-      document.body.style.removeProperty(prop);
-    }
+    this.trackedDocs.clear();
     this.appliedProps.clear();
   }
 }

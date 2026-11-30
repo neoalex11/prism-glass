@@ -33,13 +33,28 @@ export default class PrismGlassPlugin extends Plugin {
     this.registerCommands();
     this.refreshRibbonIcon();
 
-    // Apply immediately and observe theme / fullscreen transitions safely
     this.applyAll();
     this.observeEnvironment();
 
-    this.registerDomEvent(document, "fullscreenchange", () => {
+    this.registerDomEvent(activeDocument, "fullscreenchange", () => {
       this.applyAll();
     });
+
+    // Apply PrismGlass styles to popout windows and clean them up when closed
+    this.registerEvent(
+      this.app.workspace.on("window-open", (_workspaceWin, win) => {
+        if (win?.document) {
+          this.styleEngine.applyToDocument(win.document, this.settings, false);
+        }
+      })
+    );
+    this.registerEvent(
+      this.app.workspace.on("window-close", (_workspaceWin, win) => {
+        if (win?.document) {
+          this.styleEngine.untrackDocument(win.document);
+        }
+      })
+    );
   }
 
   onunload(): void {
@@ -66,7 +81,7 @@ export default class PrismGlassPlugin extends Plugin {
     );
     if (!target) return;
 
-    const currentlyDark = document.body.classList.contains("theme-dark");
+    const currentlyDark = activeDocument.body.classList.contains("theme-dark");
     const wantsDark = target === "obsidian";
     if (currentlyDark === wantsDark) return;
 
@@ -87,9 +102,10 @@ export default class PrismGlassPlugin extends Plugin {
   }
 
   public applyAll(): void {
-    this.lastDarkState = document.body.classList.contains("theme-dark");
-    this.lastFullscreenState = this.windowMaterial.isFullscreen();
-    const isTranslucent = this.windowMaterial.apply(this.settings);
+    const doc = activeDocument;
+    this.lastDarkState = doc.body.classList.contains("theme-dark");
+    this.lastFullscreenState = this.windowMaterial.isFullscreen(doc);
+    const isTranslucent = this.windowMaterial.apply(this.settings, doc);
     this.styleEngine.apply(this.settings, isTranslucent);
   }
 
@@ -119,14 +135,15 @@ export default class PrismGlassPlugin extends Plugin {
 
   private observeEnvironment(): void {
     this.bodyObserver?.disconnect();
+    const doc = activeDocument;
     this.bodyObserver = new MutationObserver(() => {
-      const darkNow = document.body.classList.contains("theme-dark");
-      const fullNow = this.windowMaterial.isFullscreen();
+      const darkNow = doc.body.classList.contains("theme-dark");
+      const fullNow = this.windowMaterial.isFullscreen(doc);
       if (darkNow !== this.lastDarkState || fullNow !== this.lastFullscreenState) {
         this.applyAll();
       }
     });
-    this.bodyObserver.observe(document.body, {
+    this.bodyObserver.observe(doc.body, {
       attributes: true,
       attributeFilter: ["class"],
     });
@@ -165,9 +182,7 @@ export default class PrismGlassPlugin extends Plugin {
         this.settings.glassPreset = nextId;
         await this.saveAndApply(true);
         const meta = GLASS_PRESETS.find((p) => p.id === nextId);
-        new Notice(
-          `PrismGlass: ${meta ? t(meta.labelZh, meta.labelEn) : nextId}`
-        );
+        new Notice(`PrismGlass: ${meta ? t(meta.labelZh, meta.labelEn) : nextId}`);
       },
     });
 

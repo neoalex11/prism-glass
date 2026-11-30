@@ -23,6 +23,7 @@ export interface MaterialStatus {
 export class WindowMaterialController {
   private electronWindow: ElectronBrowserWindowLike | null = null;
   private activeMaterial = "none";
+  private trackedDocs = new Set<Document>();
 
   constructor(private readonly app: App) {}
 
@@ -33,7 +34,6 @@ export class WindowMaterialController {
     const win = window as unknown as WindowWithElectron;
 
     try {
-      // Path 1: window.electron.remote (Obsidian desktop renderer)
       const fromWindowElectron =
         win.electron?.remote?.getCurrentWindow?.() ?? win.electron?.getCurrentWindow?.();
       if (fromWindowElectron) {
@@ -45,7 +45,6 @@ export class WindowMaterialController {
     }
 
     try {
-      // Path 2: window.require("@electron/remote")
       const remoteMod = win.require?.("@electron/remote") as
         | { getCurrentWindow?: () => ElectronBrowserWindowLike | null }
         | undefined;
@@ -59,7 +58,6 @@ export class WindowMaterialController {
     }
 
     try {
-      // Path 3: window.require("electron").remote
       const electronMod = win.require?.("electron") as
         | {
             remote?: { getCurrentWindow?: () => ElectronBrowserWindowLike | null };
@@ -79,14 +77,12 @@ export class WindowMaterialController {
     return null;
   }
 
-  public isFullscreen(): boolean {
-    return (
-      document.body.classList.contains("is-fullscreen") ||
-      Boolean(document.fullscreenElement)
-    );
+  public isFullscreen(doc: Document = activeDocument): boolean {
+    return doc.body.classList.contains("is-fullscreen") || Boolean(doc.fullscreenElement);
   }
 
-  public apply(settings: PrismGlassSettings): boolean {
+  public apply(settings: PrismGlassSettings, doc: Document = activeDocument): boolean {
+    this.trackedDocs.add(doc);
     if (!settings.enabled) {
       this.clear();
       return false;
@@ -94,72 +90,79 @@ export class WindowMaterialController {
 
     const ew = this.acquireElectronWindow();
     if (!ew) {
-      this.clearTranslucencyClasses();
+      this.clearTranslucencyClasses(doc);
       this.activeMaterial = "none";
       return false;
     }
 
     if (Platform.isWin) {
-      return this.applyWindows(ew, settings.windowsMaterial);
+      return this.applyWindows(ew, settings.windowsMaterial, doc);
     }
 
     if (Platform.isMacOS) {
-      return this.applyMacOS(ew, settings.macVibrancy);
+      return this.applyMacOS(ew, settings.macVibrancy, doc);
     }
 
-    this.clearTranslucencyClasses();
+    this.clearTranslucencyClasses(doc);
     this.activeMaterial = "none";
     return false;
   }
 
-  private applyWindows(ew: ElectronBrowserWindowLike, material: WindowsMaterial): boolean {
+  private applyWindows(
+    ew: ElectronBrowserWindowLike,
+    material: WindowsMaterial,
+    doc: Document
+  ): boolean {
     if (typeof ew.setBackgroundMaterial !== "function") {
-      this.clearTranslucencyClasses();
+      this.clearTranslucencyClasses(doc);
       this.activeMaterial = "none";
       return false;
     }
 
-    const effective: WindowsMaterial = this.isFullscreen() ? "none" : material;
+    const effective: WindowsMaterial = this.isFullscreen(doc) ? "none" : material;
 
     try {
       ew.setBackgroundMaterial(effective);
       this.activeMaterial = effective;
 
       if (effective !== "none") {
-        document.documentElement.classList.add("pg-translucent");
-        document.body.classList.add("is-translucent", "pg-translucent");
-        document.body.setAttribute("data-pg-material", effective);
+        doc.documentElement.classList.add("pg-translucent");
+        doc.body.classList.add("is-translucent", "pg-translucent");
+        doc.body.setAttribute("data-pg-material", effective);
         return true;
       } else {
-        this.clearTranslucencyClasses();
+        this.clearTranslucencyClasses(doc);
         return false;
       }
     } catch (err) {
       console.error("[PrismGlass] Failed to apply Windows material:", err);
-      this.clearTranslucencyClasses();
+      this.clearTranslucencyClasses(doc);
       this.activeMaterial = "none";
       return false;
     }
   }
 
-  private applyMacOS(ew: ElectronBrowserWindowLike, vibrancy: MacVibrancy): boolean {
+  private applyMacOS(
+    ew: ElectronBrowserWindowLike,
+    vibrancy: MacVibrancy,
+    doc: Document
+  ): boolean {
     if (typeof ew.setVibrancy !== "function") {
-      this.clearTranslucencyClasses();
+      this.clearTranslucencyClasses(doc);
       this.activeMaterial = "none";
       return false;
     }
 
-    const effective = this.isFullscreen() ? "none" : vibrancy;
+    const effective = this.isFullscreen(doc) ? "none" : vibrancy;
 
     try {
       if (effective === "none") {
         ew.setVibrancy(null);
         this.activeMaterial = "none";
-        this.clearTranslucencyClasses();
+        this.clearTranslucencyClasses(doc);
         return false;
       }
 
-      // Hint Obsidian vault config for macOS translucent mode if available
       const vaultWithConfig = this.app.vault as unknown as {
         getConfig?: (key: string) => unknown;
         setConfig?: (key: string, val: unknown) => void;
@@ -170,13 +173,13 @@ export class WindowMaterialController {
 
       ew.setVibrancy(effective);
       this.activeMaterial = effective;
-      document.documentElement.classList.add("pg-translucent");
-      document.body.classList.add("is-translucent", "pg-translucent");
-      document.body.setAttribute("data-pg-material", effective);
+      doc.documentElement.classList.add("pg-translucent");
+      doc.body.classList.add("is-translucent", "pg-translucent");
+      doc.body.setAttribute("data-pg-material", effective);
       return true;
     } catch (err) {
       console.error("[PrismGlass] Failed to apply macOS vibrancy:", err);
-      this.clearTranslucencyClasses();
+      this.clearTranslucencyClasses(doc);
       this.activeMaterial = "none";
       return false;
     }
@@ -196,17 +199,21 @@ export class WindowMaterialController {
       }
     }
     this.activeMaterial = "none";
-    this.clearTranslucencyClasses();
+    for (const doc of Array.from(this.trackedDocs)) {
+      if (doc.defaultView && !doc.defaultView.closed) {
+        this.clearTranslucencyClasses(doc);
+      }
+    }
+    this.trackedDocs.clear();
   }
 
-  private clearTranslucencyClasses(): void {
-    document.documentElement.classList.remove("pg-translucent");
-    document.body.classList.remove("pg-translucent");
-    // Only remove is-translucent on Windows (macOS users may have Obsidian native translucency on)
+  private clearTranslucencyClasses(doc: Document): void {
+    doc.documentElement.classList.remove("pg-translucent");
+    doc.body.classList.remove("pg-translucent");
     if (Platform.isWin) {
-      document.body.classList.remove("is-translucent");
+      doc.body.classList.remove("is-translucent");
     }
-    document.body.removeAttribute("data-pg-material");
+    doc.body.removeAttribute("data-pg-material");
   }
 
   public getStatus(): MaterialStatus {

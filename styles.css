@@ -581,8 +581,10 @@ body.prism-glass-enabled.pg-typography-enabled .markdown-source-view.mod-cm6 .Hy
   gap: 8px;
 }
 
-.pg-settings-title-wrap h2 {
-  margin: 0;
+.pg-settings-subtitle {
+  font-size: 0.92em;
+  font-weight: 600;
+  color: var(--text-normal);
 }
 
 .pg-version-tag {
@@ -639,6 +641,7 @@ body.prism-glass-enabled.pg-typography-enabled .markdown-source-view.mod-cm6 .Hy
   position: relative;
   border: 0.5px solid rgba(255, 255, 255, 0.14);
   margin-bottom: 6px;
+  background: var(--pg-swatch-bg);
 }
 
 .pg-swatch-dot {
@@ -649,6 +652,7 @@ body.prism-glass-enabled.pg-typography-enabled .markdown-source-view.mod-cm6 .Hy
   height: 11px;
   border-radius: 50%;
   border: 1px solid rgba(255, 255, 255, 0.45);
+  background-color: var(--pg-dot-bg);
 }
 
 .pg-swatch-label-row {
@@ -704,10 +708,16 @@ body.prism-glass-enabled.pg-typography-enabled .markdown-source-view.mod-cm6 .Hy
 
 .pg-preview-folder {
   font-weight: 600;
+  color: var(--pg-pv-folder);
+}
+
+.pg-preview-file {
+  color: var(--pg-pv-file);
 }
 
 .pg-preview-file.is-active {
   font-weight: 600;
+  color: var(--pg-pv-file-active);
   border-radius: 5px;
   padding: 0 5px;
   margin-inline: -5px;
@@ -722,26 +732,36 @@ body.prism-glass-enabled.pg-typography-enabled .markdown-source-view.mod-cm6 .Hy
   font-size: 1.15em;
   font-weight: 700;
   margin-bottom: 4px;
+  color: var(--pg-pv-title);
 }
 
 .pg-preview-h1 {
   font-size: 1.02em;
   font-weight: 700;
+  color: var(--pg-pv-h1);
 }
 
 .pg-preview-h2 {
   font-size: 0.94em;
   font-weight: 600;
+  color: var(--pg-pv-h2);
 }
 
 .pg-preview-h3 {
   font-size: 0.88em;
   font-weight: 600;
   margin-bottom: 4px;
+  color: var(--pg-pv-h3);
 }
 
 .pg-preview-body {
   font-size: 0.84em;
+  color: var(--pg-pv-body);
+}
+
+.pg-preview-bold {
+  font-weight: 650;
+  color: var(--pg-pv-bold);
 }
 
 .pg-preview-code {
@@ -750,6 +770,11 @@ body.prism-glass-enabled.pg-typography-enabled .markdown-source-view.mod-cm6 .Hy
   padding: 1px 5px;
   border-radius: 4px;
   background: rgba(128, 128, 128, 0.16);
+  color: var(--pg-pv-code);
+}
+
+.pg-preview-link {
+  color: var(--pg-pv-link);
 }
 
 /* Typography Preset Grid */
@@ -802,6 +827,7 @@ body.prism-glass-enabled.pg-typography-enabled .markdown-source-view.mod-cm6 .Hy
   height: 9px;
   border-radius: 50%;
   border: 0.5px solid rgba(255, 255, 255, 0.3);
+  background-color: var(--pg-dot-bg);
 }
 
 .pg-typo-card-desc {
