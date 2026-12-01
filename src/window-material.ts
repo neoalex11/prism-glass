@@ -23,6 +23,7 @@ export interface MaterialStatus {
 export class WindowMaterialController {
   private electronWindow: ElectronBrowserWindowLike | null = null;
   private activeMaterial = "none";
+  private lastAppliedKey = "";
   private trackedDocs = new Set<Document>();
 
   constructor(private readonly app: App) {}
@@ -120,9 +121,13 @@ export class WindowMaterialController {
     }
 
     const effective: WindowsMaterial = this.isFullscreen(doc) ? "none" : material;
+    const applyKey = `win:${effective}`;
 
     try {
-      ew.setBackgroundMaterial(effective);
+      if (this.lastAppliedKey !== applyKey) {
+        ew.setBackgroundMaterial(effective);
+        this.lastAppliedKey = applyKey;
+      }
       this.activeMaterial = effective;
 
       if (effective !== "none") {
@@ -154,10 +159,15 @@ export class WindowMaterialController {
     }
 
     const effective = this.isFullscreen(doc) ? "none" : vibrancy;
+    const isDark = doc.body.classList.contains("theme-dark");
+    const applyKey = `mac:${effective}:${isDark ? "dark" : "light"}`;
 
     try {
       if (effective === "none") {
-        ew.setVibrancy(null);
+        if (this.lastAppliedKey !== applyKey) {
+          ew.setVibrancy(null);
+          this.lastAppliedKey = applyKey;
+        }
         this.activeMaterial = "none";
         this.clearTranslucencyClasses(doc);
         return false;
@@ -171,7 +181,10 @@ export class WindowMaterialController {
         vaultWithConfig.setConfig?.("translucency", true);
       }
 
-      ew.setVibrancy(effective);
+      if (this.lastAppliedKey !== applyKey) {
+        ew.setVibrancy(effective);
+        this.lastAppliedKey = applyKey;
+      }
       this.activeMaterial = effective;
       doc.documentElement.classList.add("pg-translucent");
       doc.body.classList.add("is-translucent", "pg-translucent");
@@ -199,6 +212,7 @@ export class WindowMaterialController {
       }
     }
     this.activeMaterial = "none";
+    this.lastAppliedKey = "";
     for (const doc of Array.from(this.trackedDocs)) {
       if (doc.defaultView && !doc.defaultView.closed) {
         this.clearTranslucencyClasses(doc);

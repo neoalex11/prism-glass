@@ -1,8 +1,10 @@
+import { Platform } from "obsidian";
 import { resolveGlassPalette, resolveTypographyColors } from "./palettes";
 import { PrismGlassSettings } from "./types";
 
 const MANAGED_BODY_CLASSES = [
   "prism-glass-enabled",
+  "pg-macos",
   "pg-typography-enabled",
   "pg-folder-bold",
   "pg-dim-hash",
@@ -54,7 +56,10 @@ export class PrismStyleEngine {
     );
 
     const body = doc.body;
+    const effectiveTranslucent =
+      isNativeTranslucent || (Platform.isMacOS && body.classList.contains("is-translucent"));
     body.classList.add("prism-glass-enabled");
+    body.classList.toggle("pg-macos", Platform.isMacOS);
     body.classList.toggle("pg-typography-enabled", settings.typographyEnabled);
     body.classList.toggle("pg-folder-bold", settings.folderBold);
     body.classList.toggle("pg-dim-hash", settings.dimHeadingHash);
@@ -79,13 +84,13 @@ export class PrismStyleEngine {
     this.setProp(
       doc,
       "--pg-backdrop-opacity",
-      isNativeTranslucent ? String(settings.backdropOpacity) : "1"
+      effectiveTranslucent ? String(settings.backdropOpacity) : "1"
     );
     this.setProp(doc, "--pg-surface-blur", `${settings.surfaceBlur}px`);
     this.setProp(doc, "--pg-surface-opacity", String(settings.surfaceOpacity));
     this.setProp(doc, "--pg-grain-opacity", String(settings.grainOpacity));
 
-    if (isNativeTranslucent) {
+    if (effectiveTranslucent) {
       this.setProp(doc, "--workspace-background-translucent", "transparent");
       this.setProp(doc, "--titlebar-background", "transparent");
       this.setProp(doc, "--titlebar-background-focused", "transparent");

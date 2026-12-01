@@ -344,6 +344,91 @@ body.prism-glass-enabled ::-webkit-scrollbar-thumb:hover {
 }
 
 /* ============================================================================
+   3.5. macOS Native Translucency (NSVisualEffectView) Anti-Ghosting Guard
+        Prevents Chromium Metal/Skia scroll text trails when desktop vibrancy
+        is enabled on macOS (especially dark ink over light translucent glass).
+   ============================================================================ */
+html body.prism-glass-enabled:is(.pg-macos, .mod-macos):is(.pg-translucent, .is-translucent) {
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Native NSVisualEffectView already blurs the desktop; avoid stacking a second
+   fullscreen GPU blur + continuous transform animation on body::before. */
+html body.prism-glass-enabled.prism-glass-enabled:is(.pg-macos, .mod-macos):is(.pg-translucent, .is-translucent)::before {
+  inset: 0;
+  filter: none;
+  will-change: auto;
+  animation: none;
+  transform: none;
+  transition: none;
+}
+
+/* Avoid nested CSS backdrop-filter on persistent workspace chrome inside
+   native macOS vibrancy windows, which forces compositor readback trails. */
+html body.prism-glass-enabled.pg-floating-glass:is(.pg-macos, .mod-macos):is(.pg-translucent, .is-translucent) .workspace-tab-header.is-active,
+html body.prism-glass-enabled.pg-floating-glass:is(.pg-macos, .mod-macos):is(.pg-translucent, .is-translucent) .tree-item-self.is-clickable:hover,
+html body.prism-glass-enabled.pg-floating-glass:is(.pg-macos, .mod-macos):is(.pg-translucent, .is-translucent) .nav-file-title:hover,
+html body.prism-glass-enabled.pg-floating-glass:is(.pg-macos, .mod-macos):is(.pg-translucent, .is-translucent) .nav-folder-title:hover {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* Isolate scrolling text layers so dirty rects clear cleanly on trackpad scroll */
+html body.prism-glass-enabled:is(.pg-macos, .mod-macos):is(.pg-translucent, .is-translucent) .cm-scroller,
+html body.prism-glass-enabled:is(.pg-macos, .mod-macos):is(.pg-translucent, .is-translucent) .markdown-preview-view,
+html body.prism-glass-enabled:is(.pg-macos, .mod-macos):is(.pg-translucent, .is-translucent) .nav-files-container {
+  contain: layout style paint;
+  isolation: isolate;
+}
+
+/* macOS Light Mode Translucency:
+   - Omit 3px dark micro-grain dots behind scrolling dark text.
+   - Split base wash evenly between body::before and pane/scroller surfaces so
+     scrolling layers always have a non-zero backing fill (preventing Chromium
+     alpha=0 scroll-tile ghosting) while preserving seamless desktop see-through. */
+html body.prism-glass-enabled.prism-glass-enabled:is(.pg-macos, .mod-macos):is(.pg-translucent, .is-translucent).theme-light::before {
+  background-color: color-mix(
+    in srgb,
+    var(--pg-base, #edf1f7) calc(var(--pg-backdrop-opacity, 0.72) * 78%),
+    transparent
+  );
+}
+
+html body.prism-glass-enabled:is(.pg-macos, .mod-macos):is(.pg-translucent, .is-translucent).theme-light::after {
+  background-image:
+    radial-gradient(
+      ellipse 76% 28% at 50% -4%,
+      color-mix(in srgb, #ffffff calc(var(--pg-sheen-strength, 0.58) * 62%), transparent) 0%,
+      transparent 72%
+    ),
+    linear-gradient(
+      128deg,
+      transparent 20%,
+      color-mix(in srgb, #ffffff calc(var(--pg-sheen-strength, 0.58) * 28%), transparent) 34%,
+      color-mix(in srgb, #ffffff calc(var(--pg-sheen-strength, 0.58) * 48%), transparent) 40%,
+      color-mix(in srgb, #ffffff calc(var(--pg-sheen-strength, 0.58) * 20%), transparent) 47%,
+      transparent 58%
+    ),
+    linear-gradient(
+      138deg,
+      transparent 65%,
+      color-mix(in srgb, #ffffff calc(var(--pg-sheen-strength, 0.58) * 30%), transparent) 74%,
+      transparent 83%
+    );
+  background-size: 100% 100%, 100% 100%, 100% 100%;
+}
+
+html body.prism-glass-enabled.prism-glass-enabled:is(.pg-macos, .mod-macos):is(.pg-translucent, .is-translucent).theme-light .cm-scroller,
+html body.prism-glass-enabled.prism-glass-enabled:is(.pg-macos, .mod-macos):is(.pg-translucent, .is-translucent).theme-light .markdown-preview-view,
+html body.prism-glass-enabled.prism-glass-enabled:is(.pg-macos, .mod-macos):is(.pg-translucent, .is-translucent).theme-light .nav-files-container,
+html body.prism-glass-enabled.prism-glass-enabled:is(.pg-macos, .mod-macos):is(.pg-translucent, .is-translucent).theme-light .view-header,
+html body.prism-glass-enabled.prism-glass-enabled:is(.pg-macos, .mod-macos):is(.pg-translucent, .is-translucent).theme-light .nav-header,
+html body.prism-glass-enabled.prism-glass-enabled:is(.pg-macos, .mod-macos):is(.pg-translucent, .is-translucent).theme-light .workspace-tab-header-container,
+html body.prism-glass-enabled.prism-glass-enabled:is(.pg-macos, .mod-macos):is(.pg-translucent, .is-translucent).theme-light .workspace-ribbon {
+  background-color: color-mix(in srgb, var(--pg-base, #edf1f7) 18%, transparent);
+}
+
+/* ============================================================================
    4. Multi-Tier Typography Color Hierarchy
       (Folders · Sidebar Notes · Inline Title · H1–H6 · Body · Bold · Code · Links)
    ============================================================================ */

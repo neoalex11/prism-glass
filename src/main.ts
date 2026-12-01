@@ -23,6 +23,7 @@ export default class PrismGlassPlugin extends Plugin {
   private ribbonEl: HTMLElement | null = null;
   private lastDarkState = false;
   private lastFullscreenState = false;
+  private lastTranslucentState = false;
 
   async onload(): Promise<void> {
     this.settings = sanitizeSettings(await this.loadData());
@@ -106,6 +107,7 @@ export default class PrismGlassPlugin extends Plugin {
     this.lastDarkState = doc.body.classList.contains("theme-dark");
     this.lastFullscreenState = this.windowMaterial.isFullscreen(doc);
     const isTranslucent = this.windowMaterial.apply(this.settings, doc);
+    this.lastTranslucentState = doc.body.classList.contains("is-translucent");
     this.styleEngine.apply(this.settings, isTranslucent);
   }
 
@@ -139,7 +141,12 @@ export default class PrismGlassPlugin extends Plugin {
     this.bodyObserver = new MutationObserver(() => {
       const darkNow = doc.body.classList.contains("theme-dark");
       const fullNow = this.windowMaterial.isFullscreen(doc);
-      if (darkNow !== this.lastDarkState || fullNow !== this.lastFullscreenState) {
+      const translucentNow = doc.body.classList.contains("is-translucent");
+      if (
+        darkNow !== this.lastDarkState ||
+        fullNow !== this.lastFullscreenState ||
+        translucentNow !== this.lastTranslucentState
+      ) {
         this.applyAll();
       }
     });
