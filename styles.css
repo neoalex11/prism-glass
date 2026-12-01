@@ -6,10 +6,10 @@
 /* ============================================================================
    1. Root Shell & Native Window Translucency Layer
    ============================================================================ */
-html.pg-translucent,
-body.prism-glass-enabled.pg-translucent {
-  background-color: transparent !important;
-  background: transparent !important;
+html.pg-translucent.pg-translucent,
+html body.prism-glass-enabled.pg-translucent.pg-translucent {
+  background: transparent;
+  background-color: transparent;
 }
 
 body.prism-glass-enabled {
@@ -21,25 +21,25 @@ body.prism-glass-enabled {
   --scrollbar-bg: transparent;
 }
 
-body.prism-glass-enabled .app-container,
-body.prism-glass-enabled .horizontal-main-container,
-body.prism-glass-enabled .workspace,
-body.prism-glass-enabled .workspace-split,
-body.prism-glass-enabled .workspace-tabs,
-body.prism-glass-enabled .workspace-tab-container,
-body.prism-glass-enabled .workspace-leaf,
-body.prism-glass-enabled .workspace-leaf-content,
-body.prism-glass-enabled .view-content,
-body.prism-glass-enabled .view-header,
-body.prism-glass-enabled .workspace-ribbon,
-body.prism-glass-enabled .workspace-tab-header-container,
-body.prism-glass-enabled .status-bar,
-body.prism-glass-enabled .titlebar,
-body.prism-glass-enabled .titlebar-button-container,
-body.prism-glass-enabled .nav-header,
-body.prism-glass-enabled .nav-files-container {
-  background-color: transparent !important;
-  background: transparent !important;
+html body.prism-glass-enabled.prism-glass-enabled .app-container,
+html body.prism-glass-enabled.prism-glass-enabled .horizontal-main-container,
+html body.prism-glass-enabled.prism-glass-enabled .workspace,
+html body.prism-glass-enabled.prism-glass-enabled .workspace-split,
+html body.prism-glass-enabled.prism-glass-enabled .workspace-tabs,
+html body.prism-glass-enabled.prism-glass-enabled .workspace-tab-container,
+html body.prism-glass-enabled.prism-glass-enabled .workspace-leaf,
+html body.prism-glass-enabled.prism-glass-enabled .workspace-leaf-content,
+html body.prism-glass-enabled.prism-glass-enabled .view-content,
+html body.prism-glass-enabled.prism-glass-enabled .view-header,
+html body.prism-glass-enabled.prism-glass-enabled .workspace-ribbon,
+html body.prism-glass-enabled.prism-glass-enabled .workspace-tab-header-container,
+html body.prism-glass-enabled.prism-glass-enabled .status-bar,
+html body.prism-glass-enabled.prism-glass-enabled .titlebar,
+html body.prism-glass-enabled.prism-glass-enabled .titlebar-button-container,
+html body.prism-glass-enabled.prism-glass-enabled .nav-header,
+html body.prism-glass-enabled.prism-glass-enabled .nav-files-container {
+  background: transparent;
+  background-color: transparent;
 }
 
 /* Preserve draggable Electron titlebar */
@@ -55,12 +55,12 @@ body.prism-glass-enabled.pg-translucent .titlebar .titlebar-button-container {
 }
 
 /* Remove harsh pane borders for seamless glass canvas */
-body.prism-glass-enabled .workspace-tab-header-container,
-body.prism-glass-enabled .view-header,
-body.prism-glass-enabled .status-bar,
-body.prism-glass-enabled .workspace-ribbon.mod-left {
-  border: none !important;
-  box-shadow: none !important;
+html body.prism-glass-enabled.prism-glass-enabled .workspace-tab-header-container,
+html body.prism-glass-enabled.prism-glass-enabled .view-header,
+html body.prism-glass-enabled.prism-glass-enabled .status-bar,
+html body.prism-glass-enabled.prism-glass-enabled .workspace-ribbon.mod-left {
+  border: none;
+  box-shadow: none;
 }
 
 body.prism-glass-enabled.theme-dark {
@@ -235,10 +235,13 @@ body.prism-glass-enabled .workspace-split.mod-right-split {
 }
 
 /* Stacked tabs remain solid to prevent text bleed-through */
-body.prism-glass-enabled .mod-stacked .workspace-leaf,
-body.prism-glass-enabled .mod-stacked .workspace-leaf-content,
-body.prism-glass-enabled .mod-stacked .view-content {
-  background-color: var(--pg-base, #14161a) !important;
+html body.prism-glass-enabled.prism-glass-enabled .workspace-tabs.mod-stacked .workspace-leaf,
+html body.prism-glass-enabled.prism-glass-enabled .workspace-tabs.mod-stacked .workspace-leaf-content,
+html body.prism-glass-enabled.prism-glass-enabled .workspace-tabs.mod-stacked .view-content,
+html body.prism-glass-enabled.prism-glass-enabled .mod-stacked .workspace-leaf,
+html body.prism-glass-enabled.prism-glass-enabled .mod-stacked .workspace-leaf-content,
+html body.prism-glass-enabled.prism-glass-enabled .mod-stacked .view-content {
+  background-color: var(--pg-base, #14161a);
 }
 
 /* Active tabs & interactive sidebar items */
@@ -346,46 +349,46 @@ body.prism-glass-enabled ::-webkit-scrollbar-thumb:hover {
    ============================================================================ */
 
 /* Tier 1: File Explorer Folder Titles */
-body.prism-glass-enabled.pg-typography-enabled .nav-folder-title,
-body.prism-glass-enabled.pg-typography-enabled .nav-folder-title .nav-folder-title-content {
-  color: var(--pg-folder) !important;
+html body.prism-glass-enabled.pg-typography-enabled .nav-folder-title,
+html body.prism-glass-enabled.pg-typography-enabled .nav-folder-title .nav-folder-title-content {
+  color: var(--pg-folder);
   font-weight: 500;
   letter-spacing: 0.01em;
 }
 
-body.prism-glass-enabled.pg-typography-enabled.pg-folder-bold .nav-folder-title,
-body.prism-glass-enabled.pg-typography-enabled.pg-folder-bold .nav-folder-title .nav-folder-title-content {
+html body.prism-glass-enabled.pg-typography-enabled.pg-folder-bold .nav-folder-title,
+html body.prism-glass-enabled.pg-typography-enabled.pg-folder-bold .nav-folder-title .nav-folder-title-content {
   font-weight: 600;
 }
 
-body.prism-glass-enabled.pg-typography-enabled .nav-folder-title .nav-folder-collapse-indicator,
-body.prism-glass-enabled.pg-typography-enabled .nav-folder-title .tree-item-icon {
+html body.prism-glass-enabled.pg-typography-enabled .nav-folder-title .nav-folder-collapse-indicator,
+html body.prism-glass-enabled.pg-typography-enabled .nav-folder-title .tree-item-icon {
   color: color-mix(in srgb, var(--pg-folder) 72%, transparent);
 }
 
-body.prism-glass-enabled.pg-typography-enabled .nav-folder-title:hover,
-body.prism-glass-enabled.pg-typography-enabled .nav-folder-title:hover .nav-folder-title-content {
-  color: var(--pg-folder) !important;
+html body.prism-glass-enabled.pg-typography-enabled .nav-folder-title:hover,
+html body.prism-glass-enabled.pg-typography-enabled .nav-folder-title:hover .nav-folder-title-content {
+  color: var(--pg-folder);
   filter: brightness(1.08);
 }
 
 /* Tier 2: File Explorer Note Titles & Tabs */
-body.prism-glass-enabled.pg-typography-enabled .nav-file-title,
-body.prism-glass-enabled.pg-typography-enabled .nav-file-title .nav-file-title-content {
-  color: var(--pg-file) !important;
+html body.prism-glass-enabled.pg-typography-enabled .nav-file-title,
+html body.prism-glass-enabled.pg-typography-enabled .nav-file-title .nav-file-title-content {
+  color: var(--pg-file);
   font-weight: 400;
 }
 
-body.prism-glass-enabled.pg-typography-enabled .nav-file-title:hover,
-body.prism-glass-enabled.pg-typography-enabled .nav-file-title:hover .nav-file-title-content {
-  color: var(--pg-note-title) !important;
+html body.prism-glass-enabled.pg-typography-enabled .nav-file-title:hover,
+html body.prism-glass-enabled.pg-typography-enabled .nav-file-title:hover .nav-file-title-content {
+  color: var(--pg-note-title);
 }
 
-body.prism-glass-enabled.pg-typography-enabled .nav-file-title.is-active,
-body.prism-glass-enabled.pg-typography-enabled .nav-file-title.is-active .nav-file-title-content {
-  color: var(--pg-file-active) !important;
+html body.prism-glass-enabled.pg-typography-enabled .nav-file-title.is-active,
+html body.prism-glass-enabled.pg-typography-enabled .nav-file-title.is-active .nav-file-title-content {
+  color: var(--pg-file-active);
   font-weight: 600;
-  background: color-mix(in srgb, var(--pg-file-active) 14%, transparent) !important;
+  background: color-mix(in srgb, var(--pg-file-active) 14%, transparent);
   border-radius: 8px;
 }
 
@@ -406,80 +409,79 @@ body.prism-glass-enabled.pg-typography-enabled .view-header-title {
 }
 
 /* Tier 3: Active Note Inline Title */
-body.prism-glass-enabled.pg-typography-enabled .inline-title,
-body.prism-glass-enabled.pg-typography-enabled .markdown-preview-view .inline-title,
-body.prism-glass-enabled.pg-typography-enabled .markdown-source-view.mod-cm6 .inline-title {
-  color: var(--pg-note-title) !important;
+html body.prism-glass-enabled.pg-typography-enabled .inline-title,
+html body.prism-glass-enabled.pg-typography-enabled .markdown-preview-view .inline-title,
+html body.prism-glass-enabled.pg-typography-enabled .markdown-source-view.mod-cm6 .inline-title {
+  color: var(--pg-note-title);
   font-weight: 700;
   letter-spacing: -0.015em;
 }
 
 /* Tier 4: Note Headings (H1–H6) across Reading View, Live Preview, and Source Mode */
 body.prism-glass-enabled.pg-typography-enabled {
+  --nav-item-color: var(--pg-file);
+  --nav-item-color-hover: var(--pg-note-title);
+  --nav-item-color-active: var(--pg-file-active);
+  --nav-item-background-active: color-mix(in srgb, var(--pg-file-active) 14%, transparent);
+  --inline-title-color: var(--pg-note-title);
   --h1-color: var(--pg-h1);
   --h2-color: var(--pg-h2);
   --h3-color: var(--pg-h3);
   --h4-color: var(--pg-h4);
   --h5-color: var(--pg-h4);
   --h6-color: var(--pg-h4);
+  --text-normal: var(--pg-body);
   --bold-color: var(--pg-bold);
   --italic-color: var(--pg-italic);
   --link-color: var(--pg-link);
   --link-external-color: var(--pg-link);
+  --code-normal: var(--pg-code);
 }
 
-body.prism-glass-enabled.pg-typography-enabled .markdown-rendered h1,
-body.prism-glass-enabled.pg-typography-enabled .markdown-preview-view h1,
-body.prism-glass-enabled.pg-typography-enabled .markdown-source-view.mod-cm6 .cm-header-1,
-body.prism-glass-enabled.pg-typography-enabled .markdown-source-view.mod-cm6 .HyperMD-header-1 {
-  color: var(--pg-h1) !important;
+html body.prism-glass-enabled.pg-typography-enabled .markdown-rendered h1,
+html body.prism-glass-enabled.pg-typography-enabled .markdown-preview-view h1,
+html body.prism-glass-enabled.pg-typography-enabled .markdown-source-view.mod-cm6 .cm-header-1,
+html body.prism-glass-enabled.pg-typography-enabled .markdown-source-view.mod-cm6 .HyperMD-header-1 {
+  color: var(--pg-h1);
 }
-body.prism-glass-enabled.pg-typography-enabled .markdown-rendered h1,
-body.prism-glass-enabled.pg-typography-enabled .markdown-preview-view h1 {
+html body.prism-glass-enabled.pg-typography-enabled .markdown-rendered h1,
+html body.prism-glass-enabled.pg-typography-enabled .markdown-preview-view h1 {
   padding-bottom: 0.28em;
   border-bottom: 1px solid color-mix(in srgb, var(--pg-h1) 24%, transparent);
 }
 
-body.prism-glass-enabled.pg-typography-enabled .markdown-rendered h2,
-body.prism-glass-enabled.pg-typography-enabled .markdown-preview-view h2,
-body.prism-glass-enabled.pg-typography-enabled .markdown-source-view.mod-cm6 .cm-header-2,
-body.prism-glass-enabled.pg-typography-enabled .markdown-source-view.mod-cm6 .HyperMD-header-2 {
-  color: var(--pg-h2) !important;
+html body.prism-glass-enabled.pg-typography-enabled .markdown-rendered h2,
+html body.prism-glass-enabled.pg-typography-enabled .markdown-preview-view h2,
+html body.prism-glass-enabled.pg-typography-enabled .markdown-source-view.mod-cm6 .cm-header-2,
+html body.prism-glass-enabled.pg-typography-enabled .markdown-source-view.mod-cm6 .HyperMD-header-2 {
+  color: var(--pg-h2);
 }
 
-body.prism-glass-enabled.pg-typography-enabled .markdown-rendered h3,
-body.prism-glass-enabled.pg-typography-enabled .markdown-preview-view h3,
-body.prism-glass-enabled.pg-typography-enabled .markdown-source-view.mod-cm6 .cm-header-3,
-body.prism-glass-enabled.pg-typography-enabled .markdown-source-view.mod-cm6 .HyperMD-header-3 {
-  color: var(--pg-h3) !important;
+html body.prism-glass-enabled.pg-typography-enabled .markdown-rendered h3,
+html body.prism-glass-enabled.pg-typography-enabled .markdown-preview-view h3,
+html body.prism-glass-enabled.pg-typography-enabled .markdown-source-view.mod-cm6 .cm-header-3,
+html body.prism-glass-enabled.pg-typography-enabled .markdown-source-view.mod-cm6 .HyperMD-header-3 {
+  color: var(--pg-h3);
 }
 
-body.prism-glass-enabled.pg-typography-enabled .markdown-rendered h4,
-body.prism-glass-enabled.pg-typography-enabled .markdown-preview-view h4,
-body.prism-glass-enabled.pg-typography-enabled .markdown-source-view.mod-cm6 .cm-header-4,
-body.prism-glass-enabled.pg-typography-enabled .markdown-source-view.mod-cm6 .HyperMD-header-4,
-body.prism-glass-enabled.pg-typography-enabled .markdown-rendered h5,
-body.prism-glass-enabled.pg-typography-enabled .markdown-preview-view h5,
-body.prism-glass-enabled.pg-typography-enabled .markdown-source-view.mod-cm6 .cm-header-5,
-body.prism-glass-enabled.pg-typography-enabled .markdown-source-view.mod-cm6 .HyperMD-header-5,
-body.prism-glass-enabled.pg-typography-enabled .markdown-rendered h6,
-body.prism-glass-enabled.pg-typography-enabled .markdown-preview-view h6,
-body.prism-glass-enabled.pg-typography-enabled .markdown-source-view.mod-cm6 .cm-header-6,
-body.prism-glass-enabled.pg-typography-enabled .markdown-source-view.mod-cm6 .HyperMD-header-6 {
-  color: var(--pg-h4) !important;
+html body.prism-glass-enabled.pg-typography-enabled .markdown-rendered h4,
+html body.prism-glass-enabled.pg-typography-enabled .markdown-preview-view h4,
+html body.prism-glass-enabled.pg-typography-enabled .markdown-source-view.mod-cm6 .cm-header-4,
+html body.prism-glass-enabled.pg-typography-enabled .markdown-source-view.mod-cm6 .HyperMD-header-4,
+html body.prism-glass-enabled.pg-typography-enabled .markdown-rendered h5,
+html body.prism-glass-enabled.pg-typography-enabled .markdown-preview-view h5,
+html body.prism-glass-enabled.pg-typography-enabled .markdown-source-view.mod-cm6 .cm-header-5,
+html body.prism-glass-enabled.pg-typography-enabled .markdown-source-view.mod-cm6 .HyperMD-header-5,
+html body.prism-glass-enabled.pg-typography-enabled .markdown-rendered h6,
+html body.prism-glass-enabled.pg-typography-enabled .markdown-preview-view h6,
+html body.prism-glass-enabled.pg-typography-enabled .markdown-source-view.mod-cm6 .cm-header-6,
+html body.prism-glass-enabled.pg-typography-enabled .markdown-source-view.mod-cm6 .HyperMD-header-6 {
+  color: var(--pg-h4);
 }
 
-body.prism-glass-enabled.pg-typography-enabled.pg-dim-hash .cm-formatting-header {
+html body.prism-glass-enabled.pg-typography-enabled.pg-dim-hash .cm-formatting-header {
   opacity: 0.46;
   font-weight: 400;
-}
-
-body.prism-glass-enabled.pg-typography-enabled .markdown-rendered h1 strong,
-body.prism-glass-enabled.pg-typography-enabled .markdown-rendered h2 strong,
-body.prism-glass-enabled.pg-typography-enabled .markdown-rendered h3 strong,
-body.prism-glass-enabled.pg-typography-enabled .markdown-rendered h4 strong,
-body.prism-glass-enabled.pg-typography-enabled .cm-header.cm-strong {
-  color: inherit !important;
 }
 
 /* Tier 5: Body, Bold, Italic, Links, Inline Code, Markers & Blockquotes */
@@ -495,6 +497,16 @@ body.prism-glass-enabled.pg-typography-enabled .markdown-preview-view strong,
 body.prism-glass-enabled.pg-typography-enabled .markdown-source-view.mod-cm6 .cm-strong {
   color: var(--pg-bold);
   font-weight: 650;
+}
+
+html body.prism-glass-enabled.pg-typography-enabled .markdown-rendered h1 strong,
+html body.prism-glass-enabled.pg-typography-enabled .markdown-rendered h2 strong,
+html body.prism-glass-enabled.pg-typography-enabled .markdown-rendered h3 strong,
+html body.prism-glass-enabled.pg-typography-enabled .markdown-rendered h4 strong,
+html body.prism-glass-enabled.pg-typography-enabled .markdown-rendered h5 strong,
+html body.prism-glass-enabled.pg-typography-enabled .markdown-rendered h6 strong,
+html body.prism-glass-enabled.pg-typography-enabled .markdown-source-view.mod-cm6 .cm-header.cm-strong {
+  color: inherit;
 }
 
 body.prism-glass-enabled.pg-typography-enabled .markdown-rendered em,
@@ -539,32 +551,43 @@ body.prism-glass-enabled.pg-typography-enabled .markdown-source-view.mod-cm6 .Hy
    5. Print / PDF Export Protection
    ============================================================================ */
 @media print {
-  body.prism-glass-enabled::before,
-  body.prism-glass-enabled::after {
-    display: none !important;
-    content: none !important;
+  html body.prism-glass-enabled.prism-glass-enabled::before,
+  html body.prism-glass-enabled.prism-glass-enabled::after {
+    display: none;
+    content: none;
   }
-  body.prism-glass-enabled.pg-typography-enabled .inline-title,
-  body.prism-glass-enabled.pg-typography-enabled .markdown-rendered h1,
-  body.prism-glass-enabled.pg-typography-enabled .markdown-rendered h2,
-  body.prism-glass-enabled.pg-typography-enabled .markdown-rendered h3,
-  body.prism-glass-enabled.pg-typography-enabled .markdown-rendered h4,
-  body.prism-glass-enabled.pg-typography-enabled .markdown-rendered h5,
-  body.prism-glass-enabled.pg-typography-enabled .markdown-rendered h6,
-  body.prism-glass-enabled.pg-typography-enabled .markdown-rendered,
-  body.prism-glass-enabled.pg-typography-enabled .markdown-rendered strong,
-  body.prism-glass-enabled.pg-typography-enabled .markdown-rendered em,
-  body.prism-glass-enabled.pg-typography-enabled .markdown-rendered a,
-  body.prism-glass-enabled.pg-typography-enabled .markdown-rendered :not(pre) > code {
-    color: #111111 !important;
-    background: transparent !important;
-    border-bottom-color: #cccccc !important;
+  html body.prism-glass-enabled.prism-glass-enabled.pg-typography-enabled .inline-title,
+  html body.prism-glass-enabled.prism-glass-enabled.pg-typography-enabled .markdown-rendered h1,
+  html body.prism-glass-enabled.prism-glass-enabled.pg-typography-enabled .markdown-rendered h2,
+  html body.prism-glass-enabled.prism-glass-enabled.pg-typography-enabled .markdown-rendered h3,
+  html body.prism-glass-enabled.prism-glass-enabled.pg-typography-enabled .markdown-rendered h4,
+  html body.prism-glass-enabled.prism-glass-enabled.pg-typography-enabled .markdown-rendered h5,
+  html body.prism-glass-enabled.prism-glass-enabled.pg-typography-enabled .markdown-rendered h6,
+  html body.prism-glass-enabled.prism-glass-enabled.pg-typography-enabled .markdown-rendered,
+  html body.prism-glass-enabled.prism-glass-enabled.pg-typography-enabled .markdown-rendered strong,
+  html body.prism-glass-enabled.prism-glass-enabled.pg-typography-enabled .markdown-rendered em,
+  html body.prism-glass-enabled.prism-glass-enabled.pg-typography-enabled .markdown-rendered a,
+  html body.prism-glass-enabled.prism-glass-enabled.pg-typography-enabled .markdown-rendered :not(pre) > code {
+    color: #111111;
+    background: transparent;
+    border-bottom-color: #cccccc;
   }
 }
 
 /* ============================================================================
    6. PrismGlass Settings Tab Visual Components
    ============================================================================ */
+.setting-item.pg-custom-row {
+  display: block;
+  padding-block: 10px;
+}
+
+.setting-item.pg-custom-row-flush {
+  display: block;
+  padding-block: 0 8px;
+  border-top: none;
+}
+
 .pg-settings-header {
   display: flex;
   align-items: center;

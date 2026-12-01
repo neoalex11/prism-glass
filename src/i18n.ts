@@ -1,14 +1,14 @@
-import { moment } from "obsidian";
+import { getLanguage, moment } from "obsidian";
 
 export type Locale = "zh" | "en";
 
 export function detectLocale(): Locale {
   try {
-    const stored = window.localStorage?.getItem("language") ?? "";
-    if (stored.toLowerCase().startsWith("zh")) return "zh";
-    if (stored.toLowerCase().startsWith("en")) return "en";
+    const lang = typeof getLanguage === "function" ? getLanguage() : "";
+    if (lang.toLowerCase().startsWith("zh")) return "zh";
+    if (lang.toLowerCase().startsWith("en")) return "en";
   } catch {
-    // Ignore storage access errors
+    // Fallback if getLanguage is unavailable
   }
   const mLocale = typeof moment?.locale === "function" ? moment.locale() : "";
   if (mLocale.toLowerCase().startsWith("zh")) return "zh";

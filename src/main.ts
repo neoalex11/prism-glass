@@ -179,9 +179,12 @@ export default class PrismGlassPlugin extends Plugin {
         );
         const idx = order.indexOf(this.settings.glassPreset);
         const nextId = order[(idx + 1) % order.length];
-        this.settings.glassPreset = nextId;
-        await this.saveAndApply(true);
         const meta = GLASS_PRESETS.find((p) => p.id === nextId);
+        this.settings.glassPreset = nextId;
+        if (meta?.recommendedTypography) {
+          this.settings.typographyPreset = meta.recommendedTypography;
+        }
+        await this.saveAndApply(true);
         new Notice(`PrismGlass: ${meta ? t(meta.labelZh, meta.labelEn) : nextId}`);
       },
     });

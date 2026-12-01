@@ -4,10 +4,19 @@ export type GlassPresetId =
   | "space-gray"
   | "pure-obsidian"
   | "slate-blue"
-  | "warm-charcoal"
+  | "velocity-gray"
+  | "obsidian-gray"
+  | "jet-black-matte"
+  | "british-racing-green"
+  | "nordblau-metallic"
   | "frosted-silver"
   | "mist-blue"
   | "warm-alabaster"
+  | "velocity-silver"
+  | "obsidian-white"
+  | "utopia-gray"
+  | "touring-beige"
+  | "jet-blue-metallic"
   | "custom";
 
 export type TypographyPresetId =
@@ -17,6 +26,11 @@ export type TypographyPresetId =
   | "forest"
   | "morandi"
   | "tokyo"
+  | "velocity-cobalt"
+  | "velocity-obsidian"
+  | "velocity-crimson"
+  | "velocity-racing"
+  | "velocity-nordblau"
   | "custom";
 
 export type WindowsMaterial = "acrylic" | "mica" | "tabbed" | "none";
@@ -147,10 +161,19 @@ const VALID_GLASS_PRESETS: ReadonlySet<string> = new Set<GlassPresetId>([
   "space-gray",
   "pure-obsidian",
   "slate-blue",
-  "warm-charcoal",
+  "velocity-gray",
+  "obsidian-gray",
+  "jet-black-matte",
+  "british-racing-green",
+  "nordblau-metallic",
   "frosted-silver",
   "mist-blue",
   "warm-alabaster",
+  "velocity-silver",
+  "obsidian-white",
+  "utopia-gray",
+  "touring-beige",
+  "jet-blue-metallic",
   "custom",
 ]);
 
@@ -161,6 +184,11 @@ const VALID_TYPO_PRESETS: ReadonlySet<string> = new Set<TypographyPresetId>([
   "forest",
   "morandi",
   "tokyo",
+  "velocity-cobalt",
+  "velocity-obsidian",
+  "velocity-crimson",
+  "velocity-racing",
+  "velocity-nordblau",
   "custom",
 ]);
 
