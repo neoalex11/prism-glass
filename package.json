@@ -1,6 +1,6 @@
 {
   "name": "prism-glass",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "description": "Apply macOS frosted glass UI, native Windows/macOS window translucency, and multi-tier typography color hierarchy with visual presets.",
   "author": "neo",
   "repository": {

@@ -7,37 +7,42 @@
    1. Root Shell & Native Window Translucency Layer
    ============================================================================ */
 html.pg-translucent.pg-translucent,
-html body.prism-glass-enabled.pg-translucent.pg-translucent {
+html body.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled {
   background: transparent;
   background-color: transparent;
 }
 
-body.prism-glass-enabled {
+html body.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled {
   position: relative;
   --background-primary: transparent;
   --background-primary-alt: transparent;
   --background-secondary: transparent;
   --background-secondary-alt: transparent;
+  --background-card: transparent;
   --scrollbar-bg: transparent;
 }
 
-html body.prism-glass-enabled.prism-glass-enabled .app-container,
-html body.prism-glass-enabled.prism-glass-enabled .horizontal-main-container,
-html body.prism-glass-enabled.prism-glass-enabled .workspace,
-html body.prism-glass-enabled.prism-glass-enabled .workspace-split,
-html body.prism-glass-enabled.prism-glass-enabled .workspace-tabs,
-html body.prism-glass-enabled.prism-glass-enabled .workspace-tab-container,
-html body.prism-glass-enabled.prism-glass-enabled .workspace-leaf,
-html body.prism-glass-enabled.prism-glass-enabled .workspace-leaf-content,
-html body.prism-glass-enabled.prism-glass-enabled .view-content,
-html body.prism-glass-enabled.prism-glass-enabled .view-header,
-html body.prism-glass-enabled.prism-glass-enabled .workspace-ribbon,
-html body.prism-glass-enabled.prism-glass-enabled .workspace-tab-header-container,
-html body.prism-glass-enabled.prism-glass-enabled .status-bar,
-html body.prism-glass-enabled.prism-glass-enabled .titlebar,
-html body.prism-glass-enabled.prism-glass-enabled .titlebar-button-container,
-html body.prism-glass-enabled.prism-glass-enabled .nav-header,
-html body.prism-glass-enabled.prism-glass-enabled .nav-files-container {
+html body.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled .app-container,
+html body.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled .horizontal-main-container,
+html body.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled .workspace,
+html body.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled .workspace-split,
+html body.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled .workspace-tabs:not(.mod-stacked),
+html body.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled .workspace .workspace-split .workspace-tabs:not(.mod-stacked),
+html body.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled .workspace-tab-container,
+html body.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled .workspace .workspace-split .workspace-tabs:not(.mod-stacked) .workspace-tab-container,
+html body.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled .workspace-leaf,
+html body.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled .workspace-leaf-content,
+html body.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled .view-content,
+html body.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled .view-header,
+html body.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled .workspace-ribbon,
+html body.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled .sidebar-toggle-button,
+html body.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled .workspace-sidedock-vault-profile,
+html body.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled .workspace-tab-header-container,
+html body.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled .status-bar,
+html body.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled .titlebar,
+html body.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled .titlebar-button-container,
+html body.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled .nav-header,
+html body.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled .nav-files-container {
   background: transparent;
   background-color: transparent;
 }
@@ -68,6 +73,9 @@ body.prism-glass-enabled.theme-dark {
   --pg-border: color-mix(in srgb, var(--pg-sheen, #ffffff) 16%, rgba(255, 255, 255, 0.08));
   --pg-surface-top: color-mix(in srgb, #222731 calc(var(--pg-surface-opacity, 0.82) * 100%), transparent);
   --pg-surface-bottom: color-mix(in srgb, #141820 calc(var(--pg-surface-opacity, 0.82) * 106%), transparent);
+  --pg-modal-top: color-mix(in srgb, #1d2330 calc(max(var(--pg-surface-opacity, 0.82), 0.92) * 100%), transparent);
+  --pg-modal-bottom: color-mix(in srgb, #131722 calc(max(var(--pg-surface-opacity, 0.82), 0.95) * 100%), transparent);
+  --pg-notice-text: #eef4fc;
   --pg-hover-bg: rgba(255, 255, 255, 0.075);
   --pg-active-bg: color-mix(in srgb, var(--pg-sheen, #ffffff) 11%, rgba(255, 255, 255, 0.08));
   --pg-shadow-elev: 0 14px 40px rgba(0, 0, 0, 0.42), 0 0 32px color-mix(in srgb, var(--pg-glow-1, #245cd4) 16%, transparent);
@@ -80,12 +88,15 @@ body.prism-glass-enabled.theme-dark {
 
 body.prism-glass-enabled.theme-light {
   --pg-rim: rgba(255, 255, 255, 0.82);
-  --pg-border: rgba(20, 30, 50, 0.09);
+  --pg-border: rgba(20, 30, 50, 0.12);
   --pg-surface-top: color-mix(in srgb, #ffffff calc(var(--pg-surface-opacity, 0.78) * 100%), transparent);
   --pg-surface-bottom: color-mix(in srgb, #f4f7fc calc(var(--pg-surface-opacity, 0.78) * 106%), transparent);
+  --pg-modal-top: color-mix(in srgb, #ffffff calc(max(var(--pg-surface-opacity, 0.78), 0.94) * 100%), transparent);
+  --pg-modal-bottom: color-mix(in srgb, #f3f7fc calc(max(var(--pg-surface-opacity, 0.78), 0.96) * 100%), transparent);
+  --pg-notice-text: #161f2e;
   --pg-hover-bg: rgba(15, 23, 42, 0.055);
   --pg-active-bg: rgba(255, 255, 255, 0.68);
-  --pg-shadow-elev: 0 12px 36px rgba(15, 23, 42, 0.11), 0 0 28px color-mix(in srgb, var(--pg-glow-1, #9fbce8) 18%, transparent);
+  --pg-shadow-elev: 0 12px 36px rgba(15, 23, 42, 0.14), 0 0 28px color-mix(in srgb, var(--pg-glow-1, #9fbce8) 18%, transparent);
   --pg-divider: rgba(20, 30, 50, 0.075);
   --interactive-accent: var(--pg-accent);
   --interactive-accent-hover: var(--pg-accent-hover);
@@ -235,13 +246,62 @@ body.prism-glass-enabled .workspace-split.mod-right-split {
 }
 
 /* Stacked tabs remain solid to prevent text bleed-through */
-html body.prism-glass-enabled.prism-glass-enabled .workspace-tabs.mod-stacked .workspace-leaf,
-html body.prism-glass-enabled.prism-glass-enabled .workspace-tabs.mod-stacked .workspace-leaf-content,
-html body.prism-glass-enabled.prism-glass-enabled .workspace-tabs.mod-stacked .view-content,
-html body.prism-glass-enabled.prism-glass-enabled .mod-stacked .workspace-leaf,
-html body.prism-glass-enabled.prism-glass-enabled .mod-stacked .workspace-leaf-content,
-html body.prism-glass-enabled.prism-glass-enabled .mod-stacked .view-content {
+html body.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled .workspace .workspace-split .workspace-tabs.mod-stacked .workspace-leaf,
+html body.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled .workspace .workspace-split .workspace-tabs.mod-stacked .workspace-leaf-content,
+html body.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled .workspace .workspace-split .workspace-tabs.mod-stacked .view-content,
+html body.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled .mod-stacked .workspace-leaf,
+html body.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled .mod-stacked .workspace-leaf-content,
+html body.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled .mod-stacked .view-content {
   background-color: var(--pg-base, #14161a);
+}
+
+/* Restore solid, high-legibility semantic surfaces inside all overlays
+   (Settings, Community Theme/Plugin Modals, Update Dialogs, Prompts, Menus, Notices)
+   so global workspace transparency never bleeds into dialogs or third-party themes. */
+html body.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.theme-dark :is(
+  .modal-container,
+  .modal,
+  .prompt,
+  .menu,
+  .popover,
+  .hover-popover,
+  .suggestion-container,
+  .notice-container,
+  .notice
+) {
+  --background-primary: color-mix(in srgb, var(--pg-base, #161a24) 64%, #1b2130);
+  --background-primary-alt: color-mix(in srgb, var(--pg-base, #161a24) 56%, #232a3c);
+  --background-secondary: color-mix(in srgb, var(--pg-base, #12161f) 74%, #151a26);
+  --background-secondary-alt: color-mix(in srgb, var(--pg-base, #12161f) 64%, #1e2434);
+  --background-card: color-mix(in srgb, var(--pg-base, #161a24) 64%, #1b2130);
+  --modal-background: color-mix(in srgb, var(--pg-base, #161a24) 64%, #1b2130);
+  --setting-items-background: color-mix(in srgb, var(--pg-base, #161a24) 58%, #212838);
+  --text-normal: #e8eef7;
+  --text-muted: #a3b1c6;
+  --text-faint: #77869e;
+}
+
+html body.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.theme-light :is(
+  .modal-container,
+  .modal,
+  .prompt,
+  .menu,
+  .popover,
+  .hover-popover,
+  .suggestion-container,
+  .notice-container,
+  .notice
+) {
+  --background-primary: color-mix(in srgb, var(--pg-base, #edf1f7) 30%, #ffffff);
+  --background-primary-alt: color-mix(in srgb, var(--pg-base, #e6ecf5) 42%, #f8fafd);
+  --background-secondary: color-mix(in srgb, var(--pg-base, #e2e9f3) 50%, #f3f6fb);
+  --background-secondary-alt: color-mix(in srgb, var(--pg-base, #d8e1ee) 58%, #eaf0f8);
+  --background-card: color-mix(in srgb, var(--pg-base, #edf1f7) 30%, #ffffff);
+  --modal-background: color-mix(in srgb, var(--pg-base, #edf1f7) 26%, #ffffff);
+  --setting-items-background: color-mix(in srgb, var(--pg-base, #edf1f7) 24%, #ffffff);
+  --text-normal: #1b2432;
+  --text-muted: #526075;
+  --text-faint: #7c8aa0;
 }
 
 /* Active tabs & interactive sidebar items */
@@ -278,23 +338,28 @@ body.prism-glass-enabled.pg-floating-glass .nav-folder-title:hover {
   border-radius: 8px;
 }
 
-/* Frosted Modals, Prompts, Command Palette, Menus, Popovers, Notices */
-body.prism-glass-enabled.pg-floating-glass .modal,
-body.prism-glass-enabled.pg-floating-glass .prompt,
-body.prism-glass-enabled.pg-floating-glass .menu,
-body.prism-glass-enabled.pg-floating-glass .popover,
-body.prism-glass-enabled.pg-floating-glass .hover-popover,
-body.prism-glass-enabled.pg-floating-glass .suggestion-container,
-body.prism-glass-enabled.pg-floating-glass .notice {
+/* Frosted Modals, Prompts, Command Palette, Menus, Popovers, Notices
+   High specificity guarantees readable modal/notice backgrounds even when paired
+   with card-layout community themes (e.g., Phycat) or stacked update dialogs. */
+html body.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.pg-floating-glass .modal-container .modal,
+html body.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.pg-floating-glass .modal-container.mod-dim .modal,
+html body.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.pg-floating-glass .modal,
+html body.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.pg-floating-glass .prompt,
+html body.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.pg-floating-glass .menu,
+html body.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.pg-floating-glass .popover,
+html body.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.pg-floating-glass .hover-popover,
+html body.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.pg-floating-glass .suggestion-container,
+html body.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.pg-floating-glass .notice {
   background:
     radial-gradient(
       ellipse 70% 50% at 18% 0%,
-      color-mix(in srgb, var(--pg-glow-1, #2f3644) 22%, transparent) 0%,
+      color-mix(in srgb, var(--pg-glow-1, #2f3644) 16%, transparent) 0%,
       transparent 72%
     ),
-    linear-gradient(180deg, var(--pg-surface-top) 0%, var(--pg-surface-bottom) 100%);
-  backdrop-filter: blur(var(--pg-surface-blur, 24px)) saturate(1.25);
-  -webkit-backdrop-filter: blur(var(--pg-surface-blur, 24px)) saturate(1.25);
+    linear-gradient(180deg, var(--pg-modal-top) 0%, var(--pg-modal-bottom) 100%);
+  color: var(--text-normal);
+  backdrop-filter: blur(var(--pg-surface-blur, 24px)) saturate(1.2);
+  -webkit-backdrop-filter: blur(var(--pg-surface-blur, 24px)) saturate(1.2);
   border: 0.5px solid var(--pg-border);
   box-shadow:
     var(--pg-shadow-elev),
@@ -302,8 +367,14 @@ body.prism-glass-enabled.pg-floating-glass .notice {
   border-radius: 14px;
 }
 
-body.prism-glass-enabled.pg-floating-glass .modal-bg {
-  background-color: rgba(0, 0, 0, 0.34);
+/* Explicitly fix Obsidian .notice text contrast (Obsidian defaults to white text
+   even in Light Mode, which becomes invisible on frosted light glass without this) */
+html body.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.pg-floating-glass .notice {
+  color: var(--pg-notice-text);
+}
+
+html body.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.pg-floating-glass .modal-bg {
+  background-color: rgba(0, 0, 0, 0.36);
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
 }
@@ -363,12 +434,46 @@ html body.prism-glass-enabled.prism-glass-enabled:is(.pg-macos, .mod-macos):is(.
   transition: none;
 }
 
-/* Avoid nested CSS backdrop-filter on persistent workspace chrome inside
-   native macOS vibrancy windows, which forces compositor readback trails. */
-html body.prism-glass-enabled.pg-floating-glass:is(.pg-macos, .mod-macos):is(.pg-translucent, .is-translucent) .workspace-tab-header.is-active,
-html body.prism-glass-enabled.pg-floating-glass:is(.pg-macos, .mod-macos):is(.pg-translucent, .is-translucent) .tree-item-self.is-clickable:hover,
-html body.prism-glass-enabled.pg-floating-glass:is(.pg-macos, .mod-macos):is(.pg-translucent, .is-translucent) .nav-file-title:hover,
-html body.prism-glass-enabled.pg-floating-glass:is(.pg-macos, .mod-macos):is(.pg-translucent, .is-translucent) .nav-folder-title:hover {
+/* Avoid nested CSS backdrop-filter on persistent workspace chrome and stacked
+   modals/notices inside native macOS vibrancy windows (including macOS Tahoe),
+   preventing compositor readback trails and translucent modal washout. */
+html body.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled:is(.pg-macos, .mod-macos):is(.pg-translucent, .is-translucent) .modal-bg,
+html body.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.pg-floating-glass:is(.pg-macos, .mod-macos):is(.pg-translucent, .is-translucent) .workspace-tab-header.is-active,
+html body.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.pg-floating-glass:is(.pg-macos, .mod-macos):is(.pg-translucent, .is-translucent) .tree-item-self.is-clickable:hover,
+html body.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.pg-floating-glass:is(.pg-macos, .mod-macos):is(.pg-translucent, .is-translucent) .nav-file-title:hover,
+html body.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.pg-floating-glass:is(.pg-macos, .mod-macos):is(.pg-translucent, .is-translucent) .nav-folder-title:hover {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+html body.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled:is(.pg-macos, .mod-macos):is(.pg-translucent, .is-translucent).theme-dark .modal-container .modal,
+html body.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled:is(.pg-macos, .mod-macos):is(.pg-translucent, .is-translucent).theme-dark .modal-container.mod-dim .modal,
+html body.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled:is(.pg-macos, .mod-macos):is(.pg-translucent, .is-translucent).theme-dark .modal,
+html body.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled:is(.pg-macos, .mod-macos):is(.pg-translucent, .is-translucent).theme-dark .prompt,
+html body.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled:is(.pg-macos, .mod-macos):is(.pg-translucent, .is-translucent).theme-dark .menu,
+html body.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled:is(.pg-macos, .mod-macos):is(.pg-translucent, .is-translucent).theme-dark .notice {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--pg-base, #161a24) 60%, #1d2330) 0%,
+    color-mix(in srgb, var(--pg-base, #12161f) 70%, #131722) 100%
+  );
+  color: var(--pg-notice-text);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+html body.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled:is(.pg-macos, .mod-macos):is(.pg-translucent, .is-translucent).theme-light .modal-container .modal,
+html body.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled:is(.pg-macos, .mod-macos):is(.pg-translucent, .is-translucent).theme-light .modal-container.mod-dim .modal,
+html body.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled:is(.pg-macos, .mod-macos):is(.pg-translucent, .is-translucent).theme-light .modal,
+html body.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled:is(.pg-macos, .mod-macos):is(.pg-translucent, .is-translucent).theme-light .prompt,
+html body.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled:is(.pg-macos, .mod-macos):is(.pg-translucent, .is-translucent).theme-light .menu,
+html body.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled:is(.pg-macos, .mod-macos):is(.pg-translucent, .is-translucent).theme-light .notice {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--pg-base, #edf1f7) 26%, #ffffff) 0%,
+    color-mix(in srgb, var(--pg-base, #e7edf6) 36%, #f5f8fd) 100%
+  );
+  color: var(--pg-notice-text);
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
 }
@@ -386,7 +491,7 @@ html body.prism-glass-enabled:is(.pg-macos, .mod-macos):is(.pg-translucent, .is-
    - Split base wash evenly between body::before and pane/scroller surfaces so
      scrolling layers always have a non-zero backing fill (preventing Chromium
      alpha=0 scroll-tile ghosting) while preserving seamless desktop see-through. */
-html body.prism-glass-enabled.prism-glass-enabled:is(.pg-macos, .mod-macos):is(.pg-translucent, .is-translucent).theme-light::before {
+html body.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled:is(.pg-macos, .mod-macos):is(.pg-translucent, .is-translucent).theme-light::before {
   background-color: color-mix(
     in srgb,
     var(--pg-base, #edf1f7) calc(var(--pg-backdrop-opacity, 0.72) * 78%),
@@ -394,7 +499,7 @@ html body.prism-glass-enabled.prism-glass-enabled:is(.pg-macos, .mod-macos):is(.
   );
 }
 
-html body.prism-glass-enabled:is(.pg-macos, .mod-macos):is(.pg-translucent, .is-translucent).theme-light::after {
+html body.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled:is(.pg-macos, .mod-macos):is(.pg-translucent, .is-translucent).theme-light::after {
   background-image:
     radial-gradient(
       ellipse 76% 28% at 50% -4%,
@@ -418,13 +523,13 @@ html body.prism-glass-enabled:is(.pg-macos, .mod-macos):is(.pg-translucent, .is-
   background-size: 100% 100%, 100% 100%, 100% 100%;
 }
 
-html body.prism-glass-enabled.prism-glass-enabled:is(.pg-macos, .mod-macos):is(.pg-translucent, .is-translucent).theme-light .cm-scroller,
-html body.prism-glass-enabled.prism-glass-enabled:is(.pg-macos, .mod-macos):is(.pg-translucent, .is-translucent).theme-light .markdown-preview-view,
-html body.prism-glass-enabled.prism-glass-enabled:is(.pg-macos, .mod-macos):is(.pg-translucent, .is-translucent).theme-light .nav-files-container,
-html body.prism-glass-enabled.prism-glass-enabled:is(.pg-macos, .mod-macos):is(.pg-translucent, .is-translucent).theme-light .view-header,
-html body.prism-glass-enabled.prism-glass-enabled:is(.pg-macos, .mod-macos):is(.pg-translucent, .is-translucent).theme-light .nav-header,
-html body.prism-glass-enabled.prism-glass-enabled:is(.pg-macos, .mod-macos):is(.pg-translucent, .is-translucent).theme-light .workspace-tab-header-container,
-html body.prism-glass-enabled.prism-glass-enabled:is(.pg-macos, .mod-macos):is(.pg-translucent, .is-translucent).theme-light .workspace-ribbon {
+html body.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled:is(.pg-macos, .mod-macos):is(.pg-translucent, .is-translucent).theme-light .cm-scroller,
+html body.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled:is(.pg-macos, .mod-macos):is(.pg-translucent, .is-translucent).theme-light .markdown-preview-view,
+html body.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled:is(.pg-macos, .mod-macos):is(.pg-translucent, .is-translucent).theme-light .nav-files-container,
+html body.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled:is(.pg-macos, .mod-macos):is(.pg-translucent, .is-translucent).theme-light .view-header,
+html body.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled:is(.pg-macos, .mod-macos):is(.pg-translucent, .is-translucent).theme-light .nav-header,
+html body.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled:is(.pg-macos, .mod-macos):is(.pg-translucent, .is-translucent).theme-light .workspace-tab-header-container,
+html body.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled:is(.pg-macos, .mod-macos):is(.pg-translucent, .is-translucent).theme-light .workspace-ribbon {
   background-color: color-mix(in srgb, var(--pg-base, #edf1f7) 18%, transparent);
 }
 
