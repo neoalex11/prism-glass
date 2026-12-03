@@ -267,7 +267,11 @@ html body.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glas
   .hover-popover,
   .suggestion-container,
   .notice-container,
-  .notice
+  .notice,
+  .workspace-drawer,
+  .mobile-navbar,
+  .mobile-toolbar,
+  .mobile-tab-switcher
 ) {
   --background-primary: color-mix(in srgb, var(--pg-base, #161a24) 64%, #1b2130);
   --background-primary-alt: color-mix(in srgb, var(--pg-base, #161a24) 56%, #232a3c);
@@ -290,7 +294,11 @@ html body.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glas
   .hover-popover,
   .suggestion-container,
   .notice-container,
-  .notice
+  .notice,
+  .workspace-drawer,
+  .mobile-navbar,
+  .mobile-toolbar,
+  .mobile-tab-switcher
 ) {
   --background-primary: color-mix(in srgb, var(--pg-base, #edf1f7) 30%, #ffffff);
   --background-primary-alt: color-mix(in srgb, var(--pg-base, #e6ecf5) 42%, #f8fafd);
@@ -531,6 +539,99 @@ html body.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glas
 html body.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled:is(.pg-macos, .mod-macos):is(.pg-translucent, .is-translucent).theme-light .workspace-tab-header-container,
 html body.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled:is(.pg-macos, .mod-macos):is(.pg-translucent, .is-translucent).theme-light .workspace-ribbon {
   background-color: color-mix(in srgb, var(--pg-base, #edf1f7) 18%, transparent);
+}
+
+/* ============================================================================
+   3.6. Mobile (iOS / iPadOS / Android) Frosted Glass Adaptation & GPU Tuning
+        - Prevents transparent bleed-through on slide-out drawers, bottom navbar,
+          keyboard toolbar, and mobile view header.
+        - Removes heavy fullscreen filter: blur() & continuous drift animation
+          on mobile GPUs for smooth 60/120Hz scrolling and lower battery drain.
+   ============================================================================ */
+html body.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled:is(.pg-mobile, .is-mobile)::before {
+  inset: 0;
+  filter: none;
+  will-change: auto;
+  animation: none;
+  transform: none;
+  transition: none;
+}
+
+html body.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled:is(.pg-mobile, .is-mobile).theme-light::after {
+  background-image:
+    radial-gradient(
+      ellipse 76% 28% at 50% -4%,
+      color-mix(in srgb, #ffffff calc(var(--pg-sheen-strength, 0.58) * 62%), transparent) 0%,
+      transparent 72%
+    ),
+    linear-gradient(
+      128deg,
+      transparent 20%,
+      color-mix(in srgb, #ffffff calc(var(--pg-sheen-strength, 0.58) * 28%), transparent) 34%,
+      color-mix(in srgb, #ffffff calc(var(--pg-sheen-strength, 0.58) * 48%), transparent) 40%,
+      color-mix(in srgb, #ffffff calc(var(--pg-sheen-strength, 0.58) * 20%), transparent) 47%,
+      transparent 58%
+    ),
+    linear-gradient(
+      138deg,
+      transparent 65%,
+      color-mix(in srgb, #ffffff calc(var(--pg-sheen-strength, 0.58) * 30%), transparent) 74%,
+      transparent 83%
+    );
+  background-size: 100% 100%, 100% 100%, 100% 100%;
+}
+
+/* Mobile Slide-Out Drawers (File Explorer, Outline, Backlinks, Search) */
+html body.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled:is(.pg-mobile, .is-mobile) .workspace-drawer {
+  background: linear-gradient(180deg, var(--pg-modal-top) 0%, var(--pg-modal-bottom) 100%);
+  backdrop-filter: blur(18px) saturate(1.2);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2);
+  box-shadow: var(--pg-shadow-elev);
+}
+
+html body.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled:is(.pg-mobile, .is-mobile) .workspace-drawer.mod-left {
+  border-right: 0.5px solid var(--pg-border);
+}
+
+html body.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled:is(.pg-mobile, .is-mobile) .workspace-drawer.mod-right {
+  border-left: 0.5px solid var(--pg-border);
+}
+
+html body.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled:is(.pg-mobile, .is-mobile) .workspace-drawer-header,
+html body.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled:is(.pg-mobile, .is-mobile) .workspace-drawer-vault-switcher {
+  background-color: var(--background-secondary);
+  border-bottom: 0.5px solid var(--pg-divider);
+}
+
+html body.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled:is(.pg-mobile, .is-mobile) .workspace-drawer-backdrop {
+  background-color: rgba(0, 0, 0, 0.36);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* Mobile Top Header, Bottom Navigation Bar, Keyboard Toolbar & Tab Switcher */
+html body.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled:is(.pg-mobile, .is-mobile) .view-header {
+  background-color: color-mix(in srgb, var(--pg-base, #14161a) 84%, transparent);
+  backdrop-filter: blur(14px) saturate(1.2);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  border-bottom: 0.5px solid var(--pg-divider);
+}
+
+html body.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled:is(.pg-mobile, .is-mobile) .mobile-navbar {
+  background: linear-gradient(180deg, var(--pg-modal-top) 0%, var(--pg-modal-bottom) 100%);
+  backdrop-filter: blur(16px) saturate(1.2);
+  -webkit-backdrop-filter: blur(16px) saturate(1.2);
+  border-top: 0.5px solid var(--pg-border);
+  box-shadow: inset 0 0.5px 0 var(--pg-rim);
+}
+
+html body.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled:is(.pg-mobile, .is-mobile) .mobile-toolbar {
+  background: linear-gradient(180deg, var(--pg-modal-top) 0%, var(--pg-modal-bottom) 100%);
+  border-top: 0.5px solid var(--pg-border);
+}
+
+html body.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled.prism-glass-enabled:is(.pg-mobile, .is-mobile) .mobile-tab-switcher {
+  background: linear-gradient(180deg, var(--pg-modal-top) 0%, var(--pg-modal-bottom) 100%);
 }
 
 /* ============================================================================
@@ -780,9 +881,10 @@ body.prism-glass-enabled.pg-typography-enabled .markdown-source-view.mod-cm6 .Hy
 
 .pg-settings-header {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 8px 12px;
   padding-bottom: 12px;
   margin-bottom: 8px;
   border-bottom: 1px solid var(--background-modifier-border);
@@ -1066,9 +1168,32 @@ body.prism-glass-enabled.pg-typography-enabled .markdown-source-view.mod-cm6 .Hy
   gap: 8px;
 }
 
+@media (hover: none) {
+  .pg-swatch-card:hover,
+  .pg-typo-card:hover {
+    transform: none;
+  }
+}
+
 @media (max-width: 600px) {
+  .pg-swatch-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .pg-swatch-card {
+    padding: 8px;
+  }
+  .pg-swatch-preview {
+    height: 48px;
+  }
+  .pg-typo-grid {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
   .pg-typo-preview {
     grid-template-columns: 1fr;
+    padding: 12px;
+    gap: 10px;
   }
   .pg-preview-sidebar {
     border-right: none;

@@ -409,11 +409,13 @@ export class PrismGlassSettingTab extends PluginSettingTab {
               "让背景柔光以 24 秒极慢节奏微微漂移，像真实光线穿过玻璃（纯 GPU 合成，低占用）。",
               "Ultra-gentle 24s optical drift of the ambient glass glow (GPU-composited, respects reduced motion)."
             ),
+            visible: () => Platform.isDesktopApp,
             control: { type: "toggle", key: "ambientShimmer" },
           },
           {
             name: t("柔光模糊半径 (px)", "Ambient blur radius (px)"),
             desc: t("数值越大，背景光晕过渡越柔和细腻。", "Larger values produce softer gradient diffusion."),
+            visible: () => Platform.isDesktopApp,
             control: { type: "slider", key: "glowBlur", min: 0, max: 120, step: 4 },
           },
           {
@@ -422,6 +424,7 @@ export class PrismGlassSettingTab extends PluginSettingTab {
               "开启系统窗口材质（Acrylic / Vibrancy）后生效：0 为完全透出模糊桌面，0.30 ~ 0.75 为半透叠加当前色调，1 为完全不透。",
               "Active with OS window material: 0 shows pure frosted desktop, 0.30–0.75 blends your glass tint, 1 is fully opaque."
             ),
+            visible: () => Platform.isDesktopApp,
             control: { type: "slider", key: "backdropOpacity", min: 0, max: 1, step: 0.02 },
           },
           {
@@ -570,6 +573,7 @@ export class PrismGlassSettingTab extends PluginSettingTab {
               "平时收起最左侧窄图标栏，鼠标靠近窗口左边缘时丝滑展开。",
               "Collapses the left ribbon until your pointer approaches the left edge."
             ),
+            visible: () => Platform.isDesktopApp,
             control: { type: "toggle", key: "autoHideRibbon" },
           },
           {

@@ -5,6 +5,7 @@ import { PrismGlassSettings } from "./types";
 const MANAGED_BODY_CLASSES = [
   "prism-glass-enabled",
   "pg-macos",
+  "pg-mobile",
   "pg-typography-enabled",
   "pg-folder-bold",
   "pg-dim-hash",
@@ -60,6 +61,7 @@ export class PrismStyleEngine {
       isNativeTranslucent || (Platform.isMacOS && body.classList.contains("is-translucent"));
     body.classList.add("prism-glass-enabled");
     body.classList.toggle("pg-macos", Platform.isMacOS);
+    body.classList.toggle("pg-mobile", Platform.isMobile);
     body.classList.toggle("pg-typography-enabled", settings.typographyEnabled);
     body.classList.toggle("pg-folder-bold", settings.folderBold);
     body.classList.toggle("pg-dim-hash", settings.dimHeadingHash);
